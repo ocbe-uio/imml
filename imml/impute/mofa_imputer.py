@@ -5,6 +5,7 @@ import pandas as pd
 
 from ..decomposition.mofa import MOFA
 from ..utils import check_Xs_y
+from ._fill_missing import _fill_missing
 
 
 class MOFAImputer(MOFA):
@@ -71,8 +72,7 @@ class MOFAImputer(MOFA):
         transformed_Xs = []
         for X, w in zip(Xs, self.weights_):
             transformed_X = np.dot(np.nan_to_num(self.factors_, nan=0.0), w.T)
-            transformed_X = pd.DataFrame(transformed_X, columns=X.columns)
-            transformed_Xs.append(X.fillna(transformed_X))
+            transformed_Xs.append(_fill_missing(X, transformed_X))
 
         if self.transform_ == "pandas":
             transformed_Xs = [pd.DataFrame(transformed_X, index=X.index) for X,transformed_X in zip(Xs,transformed_Xs)]

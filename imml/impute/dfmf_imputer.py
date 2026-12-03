@@ -4,6 +4,7 @@ import pandas as pd
 
 from ..decomposition import DFMF
 from ..utils import check_Xs_y
+from ._fill_missing import _fill_missing
 
 
 class DFMFImputer(DFMF):
@@ -69,8 +70,7 @@ class DFMFImputer(DFMF):
             Xs = [pd.DataFrame(X) for X in Xs]
         transformed_Xs = []
         for X, transformed_X in zip(Xs, imputed_Xs):
-            transformed_X = pd.DataFrame(transformed_X, columns=X.columns)
-            transformed_Xs.append(X.fillna(transformed_X))
+            transformed_Xs.append(_fill_missing(X, transformed_X))
 
         if self.transform_ == "pandas":
             transformed_Xs = [pd.DataFrame(transformed_X, index=X.index, columns=X.columns)

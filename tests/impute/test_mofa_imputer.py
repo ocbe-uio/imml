@@ -22,5 +22,20 @@ def test_default_params(sample_data):
         assert transformed_Xs[0].shape == Xs[0].shape
         assert not any([np.isnan(transformed_X).any().any() for transformed_X in transformed_Xs])
 
+
+def test_non_default_index(sample_data):
+    Xs = [X.copy() for X in sample_data[0]]
+    for X in Xs:
+        X.index = [f"s{i}" for i in range(len(X))]
+    original = [X.copy() for X in Xs]
+    transformed_Xs = MOFAImputer(n_components=2, random_state=42).fit_transform(Xs)
+    for X, original_X, transformed_X in zip(Xs, original, transformed_Xs):
+        pd.testing.assert_frame_equal(X, original_X)
+        assert transformed_X.index.equals(X.index)
+        assert not transformed_X.isna().any().any()
+        observed = X.notna().values
+        assert np.array_equal(transformed_X.values[observed], X.values[observed])
+
+
 if __name__ == "__main__":
     pytest.main()
