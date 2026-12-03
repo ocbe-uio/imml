@@ -16,7 +16,17 @@ class JNMFImputer(JNMF):
     This class extends the `JNMF` class to provide functionality for filling in incomplete samples by
     addressing both block-wise and feature-wise missing data. As a subclass of `JNMF`, `JNMFImputer` inherits all
     input parameters and attributes from `JNMF`. Consequently, it uses the same `fit` method as `JNMF`
-    training the model.
+    for training the model.
+
+    Parameters
+    ----------
+    filling : bool, default=False
+        If True, missing values are first replaced by the mean of their feature (using
+        :class:`~sklearn.impute.SimpleImputer`) before fitting the JNMF model. The returned data still keep the
+        observed values and use the JNMF reconstruction for the missing ones. Features with no observed values are
+        not supported when `filling=True`.
+    **kwargs
+        Parameters of :class:`~imml.decomposition.JNMF`.
 
     References
     ----------
@@ -48,7 +58,7 @@ class JNMFImputer(JNMF):
     >>> from imml.impute import JNMFImputer
     >>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
     >>> transformer = JNMFImputer(n_components = 5)
-    >>> labels = transformer.fit_transform(Xs)
+    >>> imputed_Xs = transformer.fit_transform(Xs)
     """
 
 
@@ -91,9 +101,11 @@ class JNMFImputer(JNMF):
         ----------
         Xs : list of array-likes objects
             - Xs length: n_mods
-            - Xs[i] shape: (n_samples_i, n_features_i)
+            - Xs[i] shape: (n_samples, n_features_i)
 
-            A list of different data modalities.
+            A list of different data modalities. Missing values must be encoded as NaN. All modalities must
+            have the same number of samples and the same data type, and each sample must be observed in at least
+            one modality.
         y : Ignored
             Not used, present here for API consistency by convention.
         fit_params : Ignored
@@ -101,8 +113,10 @@ class JNMFImputer(JNMF):
 
         Returns
         -------
-        transformed_X : array-likes objects of shape (n_samples, n_components)
-            The transformed data with filled missing samples.
+        transformed_Xs : list of array-likes objects, shape (n_samples, n_features_i)
+            Copy of `Xs` in which each missing value is replaced by its reconstruction from the fitted model.
+            Observed values are kept unchanged. For pandas inputs, the index and the columns are preserved.
+            A list of DataFrames is returned for DataFrame inputs, and a list of numpy arrays otherwise.
         """
 
         input_is_dataframe = isinstance(Xs[0], pd.DataFrame)
