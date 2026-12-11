@@ -155,11 +155,9 @@ class MLMF(BaseEstimator, ClusterMixin):
             octave_folder = dirname(__file__)
             octave_folder = os.path.join(octave_folder, "_" + (os.path.basename(__file__).split(".")[0]))
             self._octave_folder = octave_folder
-            octave_files = [x for x in os.listdir(octave_folder) if x.endswith(".m")]
             self._oc = oct2py.Oct2Py(temp_dir= octave_folder)
-            for octave_file in octave_files:
-                with open(os.path.join(octave_folder, octave_file)) as f:
-                    self._oc.eval(f.read())
+            octave_path = octave_folder.replace("\\", "/").replace("'", "''")
+            self._oc.eval("addpath(genpath('%s'))" % octave_path)
 
 
     def fit(self, Xs, y=None):
