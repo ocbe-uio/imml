@@ -2,7 +2,7 @@
 
 from sklearn.cluster import KMeans, SpectralClustering
 from sklearn.metrics import adjusted_rand_score, mutual_info_score
-from sklearn.metrics.cluster import entropy
+from scipy.stats import entropy
 from .constants import CLUSTER_METRICS
 from typing import Union
 import numpy as np
