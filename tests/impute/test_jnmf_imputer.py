@@ -46,5 +46,31 @@ def test_transform(sample_data):
         assert not any([np.isnan(transformed_X).any().any() for transformed_X in transformed_Xs])
 
 
+@pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
+def test_non_default_index(sample_data):
+    Xs = [X.copy() for X in sample_data[0]]
+    for X in Xs:
+        X.index = [f"s{i}" for i in range(len(X))]
+    original = [X.copy() for X in Xs]
+    transformed_Xs = JNMFImputer(n_components=3, random_state=42).fit_transform(Xs)
+    for X, original_X, transformed_X in zip(Xs, original, transformed_Xs):
+        pd.testing.assert_frame_equal(X, original_X)
+        assert transformed_X.index.equals(X.index)
+        assert not transformed_X.isna().any().any()
+        observed = X.notna().values
+        assert np.array_equal(transformed_X.values[observed], X.values[observed])
+
+
+@pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
+def test_filling_numpy(sample_data):
+    Xs = sample_data[1]
+    transformed_Xs = JNMFImputer(filling=True, n_components=3, random_state=42).fit_transform(Xs)
+    assert len(transformed_Xs) == len(Xs)
+    for X, transformed_X in zip(Xs, transformed_Xs):
+        assert isinstance(transformed_X, np.ndarray)
+        assert transformed_X.shape == X.shape
+        assert not np.isnan(transformed_X).any()
+
+
 if __name__ == "__main__":
     pytest.main()

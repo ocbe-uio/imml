@@ -30,6 +30,19 @@ Change tags (adopted from `Scikit-learn
 
 - |API| : you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
+Version 0.8.0
+-------------
+In development
+
+Updates in this release:
+
+:mod:`imml.impute`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- |Fix| :class:`~imml.impute.MOFAImputer` and :class:`~imml.impute.DFMFImputer` now fill missing values for
+  DataFrames with a non-default index; previously they returned the missing values unfilled.
+- |Fix| :class:`~imml.impute.JNMFImputer` with ``filling=True`` now works with numpy arrays.
+
+
 Version 0.7.0
 -------------
 October 30, 2026

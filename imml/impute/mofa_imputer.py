@@ -5,6 +5,7 @@ import pandas as pd
 
 from ..decomposition.mofa import MOFA
 from ..utils import check_Xs_y
+from ._fill_missing import _fill_missing
 
 
 class MOFAImputer(MOFA):
@@ -37,7 +38,7 @@ class MOFAImputer(MOFA):
     >>> from imml.impute import MOFAImputer
     >>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
     >>> transformer = MOFAImputer(n_components = 5)
-    >>> labels = transformer.fit_transform(Xs)
+    >>> imputed_Xs = transformer.fit_transform(Xs)
     """
 
 
@@ -49,9 +50,11 @@ class MOFAImputer(MOFA):
         ----------
         Xs : list of array-likes objects
             - Xs length: n_mods
-            - Xs[i] shape: (n_samples_i, n_features_i)
+            - Xs[i] shape: (n_samples, n_features_i)
 
-            A list of different data modalities.
+            A list of different data modalities. Missing values must be encoded as NaN. All modalities must
+            have the same number of samples and the same data type, and each sample must be observed in at least
+            one modality.
         y : Ignored
             Not used, present here for API consistency by convention.
         fit_params : Ignored
@@ -59,8 +62,10 @@ class MOFAImputer(MOFA):
 
         Returns
         -------
-        transformed_X : array-likes objects of shape (n_samples, n_components)
-            The transformed data with filled missing samples.
+        transformed_Xs : list of array-likes objects, shape (n_samples, n_features_i)
+            Copy of `Xs` in which each missing value is replaced by its reconstruction from the fitted model.
+            Observed values are kept unchanged. For pandas inputs, the index and the columns are preserved.
+            A list of DataFrames is returned, also if `Xs` contains numpy arrays (with a default index).
         """
 
         Xs = check_Xs_y(Xs, ensure_all_finite='allow-nan')
@@ -71,8 +76,7 @@ class MOFAImputer(MOFA):
         transformed_Xs = []
         for X, w in zip(Xs, self.weights_):
             transformed_X = np.dot(np.nan_to_num(self.factors_, nan=0.0), w.T)
-            transformed_X = pd.DataFrame(transformed_X, columns=X.columns)
-            transformed_Xs.append(X.fillna(transformed_X))
+            transformed_Xs.append(_fill_missing(X, transformed_X))
 
         if self.transform_ == "pandas":
             transformed_Xs = [pd.DataFrame(transformed_X, index=X.index) for X,transformed_X in zip(Xs,transformed_Xs)]
