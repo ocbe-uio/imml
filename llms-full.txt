@@ -1,0 +1,1019 @@
+# iMML Full Reference for AI Agents
+
+> Extended technical reference for using iMML (Incomplete Multi-Modal Learning) in Python projects, research workflows, and AI-agent-generated code.
+
+This document supplements `llms.txt`. It provides a more detailed guide to the package's data model, task selection, algorithms, public API areas, examples, interoperability, and implementation practices.
+
+## 1. Project at a Glance
+
+iMML is an open-source Python framework for integrating, processing, exploring, and analyzing multi-modal datasets, especially when data is incomplete. It provides scikit-learn-style estimators and PyTorch-based deep-learning components. Deep-learning workflows can use Lightning AI (`lightning`) for training.
+
+The package is focused on incomplete multi-modal learning, but it is not restricted to incomplete datasets. Fully observed multi-modal data is also valid input. Missingness may occur at two distinct levels:
+
+- **Modality-wise (block-wise) missingness:** an entire modality is unavailable for a sample.
+- **Single-wise (feature-wise or element-wise) missingness:** individual values are unavailable within an otherwise observed modality.
+
+Both patterns may occur in the same dataset.
+
+### Project resources
+
+- Repository: https://github.com/ocbe-uio/imml
+- Documentation: https://imml.readthedocs.io/stable/
+- Installation: https://imml.readthedocs.io/stable/main/installation.html
+- API reference: https://imml.readthedocs.io/stable/main/modules/imml.html
+- Algorithm selection guide: https://imml.readthedocs.io/stable/main/alg_guidelines.html
+- Tutorials: https://imml.readthedocs.io/stable/auto_tutorials/index.html
+- PyPI: https://pypi.org/project/imml/
+- Issues: https://github.com/ocbe-uio/imml/issues
+- License: BSD-3-Clause
+
+## 2. Installation and Dependencies
+
+### Core installation
+
+```bash
+python -m pip install imml
+```
+
+Or:
+
+```bash
+uv pip install imml
+```
+
+Upgrade an existing installation:
+
+```bash
+python -m pip install --upgrade imml
+```
+
+### Optional extras
+
+Some algorithms require optional dependencies or external runtimes.
+
+```bash
+python -m pip install "imml[deep]"    # Deep-learning components
+python -m pip install "imml[r]"       # R-backed implementations
+python -m pip install "imml[octave]"  # Octave-backed implementations
+python -m pip install "imml[all]"     # All optional extras
+```
+
+For development and documentation work, the project also documents extras such as `tests` and `docs`:
+
+```bash
+python -m pip install "imml[tests]"
+python -m pip install "imml[docs]"
+```
+
+The `octave` extra does not replace the Octave runtime. Algorithms using the Octave engine may also require Octave and relevant Octave packages to be installed at the operating-system level. Likewise, R-backed methods require an R installation and the relevant R packages.
+
+Do not install every extra automatically. First identify the required algorithm, then consult the installation guide and algorithm selection guide.
+
+### Dependency troubleshooting
+
+When an import or execution fails:
+
+1. Identify the exact estimator or component being used.
+2. Check its entry in the algorithm selection guide.
+3. Determine whether it requires `deep`, `r`, or `octave`.
+4. Install the matching Python extra.
+5. For R- or Octave-backed methods, install the corresponding external runtime and required packages.
+6. Re-run a minimal import or example before debugging the user's data pipeline.
+
+Official dependency instructions:
+https://imml.readthedocs.io/stable/main/installation.html
+
+## 3. Core Data Model: `Xs`
+
+### 3.1 Multi-modal list convention
+
+The standard multi-modal input is a Python list named `Xs`. Each list element corresponds to one modality.
+
+```python
+Xs = [
+    X_modality_1,
+    X_modality_2,
+    X_modality_3,
+]
+```
+
+For tabular/numeric modalities, each modality is generally represented as a two-dimensional object with shape:
+
+```text
+(n_samples, n_features_for_this_modality)
+```
+
+The feature count may differ across modalities. The sample count and sample order must be shared.
+
+Supported data structures documented by iMML include:
+
+- `numpy.ndarray`
+- `pandas.DataFrame`
+- `torch.Tensor`
+
+For unstructured modalities such as text or images, the data representation may contain raw text or image paths, depending on the model/data loader. Do not assume that every estimator accepts every backend or unstructured representation.
+
+### 3.2 Alignment invariants
+
+The following conditions are fundamental:
+
+1. `Xs` is a list of modalities, not one stacked three-dimensional array.
+2. `Xs[m]` contains the same sample population and row order as every other modality.
+3. All modalities have the same number of samples.
+4. Feature dimensions may differ between modalities.
+5. For supervised learning, `y[i]` must refer to the same sample as row `i` in every modality.
+6. Do not independently shuffle one modality.
+7. Do not silently drop rows from only one modality.
+
+Example:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(42)
+
+n_samples = 100
+Xs = [
+    rng.normal(size=(n_samples, 10)),
+    rng.normal(size=(n_samples, 20)),
+    rng.normal(size=(n_samples, 15)),
+]
+```
+
+### 3.3 Numeric, text, and image modalities
+
+A modality need not always be a conventional numeric feature matrix. The project documentation describes unstructured modalities such as text and images, where values may be raw text or image paths.
+
+Deep-learning model and dataset-loader requirements are model-specific. Before constructing a dataset:
+
+- Identify the model (`M3Care`, `MUSE`, `RAGPT`, `MRGCN`, etc.).
+- Read its API page and corresponding tutorial.
+- Confirm the expected representation for each modality.
+- Confirm whether the model expects raw inputs, paths, precomputed representations, or tensors.
+- Use the matching loader in `imml.load` when the model provides one.
+
+Do not convert text or image inputs to arbitrary numeric arrays merely to satisfy the general `Xs` description.
+
+## 4. Missingness Semantics and Representation
+
+iMML addresses incomplete multi-modal data. Agents must distinguish the *level* at which information is missing.
+
+### 4.1 Modality-wise missingness
+
+A modality is entirely unavailable for a sample. For a numeric modality, the corresponding sample row is represented by NaN across all its features.
+
+NumPy example:
+
+```python
+import numpy as np
+
+Xs[1][0, :] = np.nan
+```
+
+PyTorch example for a floating-point tensor:
+
+```python
+import torch
+
+Xs[1][0, :] = torch.nan
+```
+
+A row of NaNs is the modality-missing representation demonstrated in the PyTorch fusion tutorial.
+
+### 4.2 Single-wise missingness
+
+An individual feature value is missing, while other values in that modality and sample remain observed.
+
+NumPy:
+
+```python
+Xs[0][0, 3] = np.nan
+```
+
+PyTorch floating-point tensor:
+
+```python
+Xs[0][0, 3] = torch.nan
+```
+
+### 4.3 Combined missingness
+
+A dataset can contain both patterns. For example, one sample may lack an entire modality while another has only a few missing feature values.
+
+```python
+# Entire modality unavailable for sample 0
+Xs[1][0, :] = np.nan
+
+# Individual values unavailable
+Xs[0][5, 3] = np.nan
+Xs[2][10, 7] = np.nan
+```
+
+### 4.4 Fully observed multi-modal data
+
+No missing values are required. Fully observed datasets are valid inputs to iMML.
+
+```python
+Xs_complete = [
+    np.random.default_rng(1).normal(size=(100, 10)),
+    np.random.default_rng(2).normal(size=(100, 20)),
+]
+```
+
+Do not add artificial missing values or impute complete data unless the analysis explicitly requires it.
+
+### 4.5 Backend-specific NaN values
+
+Use a missing-value representation appropriate to the data type:
+
+- NumPy arrays: `np.nan`.
+- Pandas objects: `np.nan` (and `pd.NA` only where the relevant estimator and dtype support it).
+- PyTorch floating-point tensors: `torch.nan`.
+
+Example:
+
+```python
+import numpy as np
+import torch
+
+X_numpy = np.array([[1.0, np.nan], [2.0, 3.0]], dtype=float)
+X_tensor = torch.tensor([[1.0, torch.nan], [2.0, 3.0]], dtype=torch.float32)
+```
+
+PyTorch NaN values require floating-point tensors; integer and Boolean tensors cannot represent NaN in the same way. Convert to an appropriate floating-point dtype only when this is consistent with the model's expected input.
+
+**Compatibility warning:** The package supports these data structures at the framework level, but individual estimators have their own input and missingness requirements. Never infer that every estimator accepts NumPy, pandas, and PyTorch interchangeably, or that every estimator supports both missingness patterns.
+
+## 5. Selecting an iMML Component
+
+Choose a component based on the analysis objective, modality type, data completeness, and runtime/dependency constraints.
+
+| Objective | Component family | Typical output or purpose |
+|---|---|---|
+| Simulate incomplete data | `imml.ampute` | Multi-modal data with controlled missing modalities |
+| Explore missingness and dataset structure | `imml.explore` | Counts, percentages, and sample/modality summaries |
+| Classification | `imml.classify` | Supervised class predictions or learned model |
+| Clustering | `imml.cluster` | Unsupervised sample cluster assignments |
+| Latent representation / factorization | `imml.decomposition` | Shared or modality-related latent factors |
+| Feature selection | `imml.feature_selection` | Selected features |
+| Missing-data imputation | `imml.impute` | Imputed modalities or feature values |
+| Deep multi-modal fusion | `imml.fuse` | Fused tensor representations |
+| Dataset loading for deep models | `imml.load` | Model-specific dataset objects |
+| Train/test splitting and cross-validation | `imml.model_selection` | Multi-modal splits |
+| Modality-wise transformations | `imml.preprocessing` | Transformed, selected, concatenated, or modified modalities |
+| Statistical interaction analysis | `imml.statistics` | Modality-related statistics |
+| Survival analysis | `imml.survival` | Survival predictions and risk scores |
+| Visualization | `imml.visualize` | Plots of modality combinations, missingness, summaries, and PID |
+| Validation and conversion | `imml.utils` | Input checks and dataset format conversion |
+
+The public API reference is the source of truth for the currently documented modules and classes:
+https://imml.readthedocs.io/stable/main/modules/imml.html
+
+## 6. Algorithm Catalogue
+
+The table below summarizes the algorithms listed in the official algorithm selection guide. It is an index, not a guarantee that every method supports every missingness pattern or backend.
+
+| Task | Algorithm | Module | Input modality documented | Extra dependency/module |
+|---|---|---|---|---|
+| Classification | `M3Care` | `imml.classify` | Numeric, image, text | `deep` |
+| Classification | `MUSE` | `imml.classify` | Numeric, text, time series | `deep` |
+| Classification | `RAGPT` | `imml.classify` | Image and text | `deep` |
+| Clustering | `DAIMC` | `imml.cluster` | Numeric | None listed |
+| Clustering | `EEIMVC` | `imml.cluster` | Numeric | None listed |
+| Clustering | `IMSCAGL` | `imml.cluster` | Numeric | `octave` |
+| Clustering | `IMSR` | `imml.cluster` | Numeric | None listed |
+| Clustering | `IntegrAO` | `imml.cluster` | Numeric | `deep` |
+| Clustering | `LFIMVC` | `imml.cluster` | Numeric | None listed |
+| Clustering | `MKKMIK` | `imml.cluster` | Numeric | `octave` |
+| Clustering | `MONET` | `imml.cluster` | Numeric | None listed |
+| Clustering | `MRGCN` | `imml.cluster` | Numeric | `deep` |
+| Clustering | `NEMO` | `imml.cluster` | Numeric | None listed |
+| Clustering | `OMVC` | `imml.cluster` | Numeric | `octave` |
+| Clustering | `OPIMC` | `imml.cluster` | Numeric | None listed |
+| Clustering | `OSLFIMVC` | `imml.cluster` | Numeric | `octave`, `octave-statistics` |
+| Clustering | `PIMVC` | `imml.cluster` | Numeric | None listed |
+| Clustering | `SIMCADC` | `imml.cluster` | Numeric | None listed |
+| Clustering | `SUMO` | `imml.cluster` | Numeric | None listed |
+| Decomposition | `DFMF` | `imml.decomposition` | Numeric | None listed |
+| Decomposition | `JNMF` | `imml.decomposition` | Numeric | None listed |
+| Decomposition | `MOFA` | `imml.decomposition` | Numeric | None listed |
+| Feature selection | `JNMFFeatureSelector` | `imml.feature_selection` | Numeric | None listed |
+| Imputation | `DFMFImputer` | `imml.impute` | Numeric | None listed |
+| Imputation | `MOFAImputer` | `imml.impute` | Numeric | None listed |
+| Imputation | `JNMFImputer` | `imml.impute` | Numeric | None listed |
+| Retrieval | `MCR` | See API/algorithm guide | Image and text | `deep` |
+| Statistics | `pid` | `imml.statistics` | Numeric | None listed |
+| Survival | `MultiSurv` | `imml.survival` | Numeric | `deep` |
+
+The algorithm guide may change as new methods are added. Consult it before selecting a method:
+https://imml.readthedocs.io/stable/main/alg_guidelines.html
+
+### 6.1 Classification
+
+Classification is supervised: provide the modalities and corresponding labels/targets using the interface expected by the selected estimator.
+
+Documented methods:
+
+- **`M3Care`** — Missing Modalities in Multimodal healthcare data. The algorithm guide lists numeric, image, and text inputs; it belongs to the deep-learning module.
+- **`MUSE`** — MUtual-conSistEnt graph contrastive learning. The guide lists numeric, text, and time-series inputs; it belongs to the deep-learning module.
+- **`PAPPS`** — Prototype Alignment and Progressive Pseudo-label Sampling. The guide lists numeric inputs; it belongs to the deep-learning module.
+- **`RAGPT`** — Retrieval-AuGmented dynamic Prompt Tuning. The guide lists image and text inputs; it belongs to the deep-learning module.
+
+Import pattern:
+
+```python
+from imml.classify import M3Care
+from imml.classify import MUSE
+from imml.classify import PAPPS
+from imml.classify import RAGPT
+```
+
+These imports identify the documented estimator names; constructor arguments, target format, training loop, and loader requirements must be taken from the specific API page and tutorial. Do not invent constructor parameters or assume a common `fit` signature across deep-learning methods.
+
+### 6.2 Clustering
+
+Clustering is unsupervised and typically returns one cluster label per sample.
+
+Documented methods include:
+
+- **`DAIMC`** — Doubly Aligned Incomplete Multi-view Clustering.
+- **`EEIMVC`** — Efficient and Effective Incomplete Multi-view Clustering.
+- **`IMSCAGL`** — Incomplete Multiview Spectral Clustering With Adaptive Graph Learning.
+- **`IMSR`** — Self-representation Subspace Clustering for Incomplete Multi-view Data.
+- **`IntegrAO`** — Integrate Any Omics.
+- **`LFIMVC`** — Late Fusion Incomplete Multi-View Clustering.
+- **`MKKMIK`** — Multiple Kernel K-Means with Incomplete Kernels.
+- **`MONET`** — Multi Omic Clustering by Non-Exhaustive Types.
+- **`MRGCN`** — Multi-Reconstruction Graph Convolutional Network.
+- **`NEMO`** — NEighborhood based Multi-Omics clustering.
+- **`OMVC`** — Online Multi-View Clustering.
+- **`OPIMC`** — One-Pass Incomplete Multi-View Clustering.
+- **`OSLFIMVC`** — One-Stage Incomplete Multi-View Clustering via Late Fusion.
+- **`PIMVC`** — Projective Incomplete Multi-View Clustering.
+- **`SIMCADC`** — Scalable Incomplete Multiview Clustering with Adaptive Data Completion.
+- **`SUMO`** — Subtyping Tool for Multi-Omic Data.
+
+Typical usage pattern for a documented scikit-learn-style clustering estimator:
+
+```python
+from imml.cluster import NEMO
+
+model = NEMO()
+labels = model.fit_predict(Xs)
+```
+
+This is an illustrative pattern for `NEMO`, not a universal constructor signature for every clustering algorithm. Use each estimator's API page to check parameters and supported methods.
+
+Dependency notes from the algorithm guide:
+
+- `MKKMIK` and `OMVC` use the Octave module.
+- `IntegrAO` and `MRGCN` use the deep module.
+- Other dependency requirements should be checked against the live guide.
+
+### 6.3 Decomposition and latent-factor methods
+
+Documented methods:
+
+- **`DFMF`** — Data Fusion by Matrix Factorization.
+- **`JNMF`** — Joint Non-Negative Matrix Factorization.
+- **`MOFA`** — Multi-Omics Factor Analysis.
+
+These methods are used to obtain lower-dimensional or factorized representations from multiple modalities.
+
+Example:
+
+```python
+from imml.decomposition import MOFA
+
+model = MOFA()
+Z = model.fit_transform(Xs)
+```
+
+Treat `Z` as the estimator's transformed representation. Check the estimator documentation for its output structure, factor settings, preprocessing assumptions, and supported missingness.
+
+### 6.4 Feature selection
+
+Documented component:
+
+- **`JNMFFeatureSelector`** — feature selection based on JNMF.
+
+Import:
+
+```python
+from imml.feature_selection import JNMFFeatureSelector
+```
+
+Inspect the API reference for constructor arguments, selection behavior, and the structure of the returned feature information.
+
+### 6.5 Imputation
+
+Documented imputation components:
+
+- **`DFMFImputer`**
+- **`MOFAImputer`**
+- **`JNMFImputer`**
+- **`MissingModalityIndicator`**
+- **`ObservedModalityIndicator`**
+
+The first three are algorithmic imputation components. The indicators provide information about missing or observed modalities and should not be confused with value imputation itself.
+
+Import pattern:
+
+```python
+from imml.impute import (
+    DFMFImputer,
+    MOFAImputer,
+    JNMFImputer,
+    MissingModalityIndicator,
+    ObservedModalityIndicator,
+)
+```
+
+Use imputation when required by the downstream method or analysis design. Do not impute automatically: most iMML methods are designed to work with incomplete multi-modal input directly.
+
+### 6.6 Deep multi-modal fusion
+
+The `imml.fuse` module provides PyTorch modules that combine modality-specific representations. It is useful when each modality has first been encoded into a shared feature dimension.
+
+Documented fusion components include:
+
+- `ConcatFusion`
+- `AttentionFusion`
+- `EmbraceNet`
+- `MaxFusion`
+- `MeanFusion`
+- `SumFusion`
+
+Example based on the official fusion tutorial:
+
+```python
+import torch
+from imml.fuse import (
+    AttentionFusion,
+    ConcatFusion,
+    EmbraceNet,
+    MaxFusion,
+    MeanFusion,
+    SumFusion,
+)
+
+batch_size = 6
+n_modalities = 3
+n_features = 4
+
+# In practice, these representations are usually produced by modality encoders.
+Xs_embeddings = [
+    torch.randn(batch_size, n_features)
+    for _ in range(n_modalities)
+]
+
+# A row of NaNs represents a missing modality for that sample.
+Xs_embeddings[0][2] = torch.nan
+Xs_embeddings[1][4] = torch.nan
+Xs_embeddings[2][1] = torch.nan
+
+mean_output = MeanFusion()(Xs_embeddings)
+sum_output = SumFusion()(Xs_embeddings)
+max_output = MaxFusion()(Xs_embeddings)
+concat_output = ConcatFusion()(Xs_embeddings)
+attention_output = AttentionFusion(n_features=n_features)(Xs_embeddings)
+embrace_output = EmbraceNet()(Xs_embeddings)
+```
+
+Fusion behavior:
+
+- Aggregate fusion (`MeanFusion`, `SumFusion`, `MaxFusion`) produces one fused representation per sample and retains the shared feature dimension.
+- `ConcatFusion` concatenates modality representations along the feature dimension.
+- `AttentionFusion` learns feature-wise modality weights.
+- `EmbraceNet` samples feature contributions from available modalities. The tutorial demonstrates missing-modality handling when the configured missing-value convention is used.
+
+Important: the fusion tutorial demonstrates a `missing_values=0` convention for `EmbraceNet` when assigning zero selection probability to missing modality rows. Do not assume that all fusion modules interpret NaN rows identically. Follow the relevant component's documentation and tutorial. Do not pass NaN values into an operation that does not explicitly handle them.
+
+Tutorial:
+https://imml.readthedocs.io/stable/auto_tutorials/fuse_multi_modal_representations.html
+
+## 7. Data Exploration and Missingness Inspection
+
+Use `imml.explore` before modeling when the missingness structure is not yet understood.
+
+The documented exploration API includes functionality to:
+
+- Get a dataset summary.
+- Get the number of modalities.
+- Get the number of samples by modality.
+- Identify complete samples.
+- Identify incomplete samples.
+- Retrieve samples and samples by modality.
+- Retrieve missing samples by modality.
+- Count complete and incomplete samples.
+- Calculate percentages of complete and incomplete samples.
+
+The API reference lists these as individual operations under `imml.explore`. Consult that page for exact callable names and signatures:
+https://imml.readthedocs.io/stable/main/modules/imml.html
+
+Recommended agent workflow:
+
+1. Validate the structure and alignment of `Xs`.
+2. Summarize the number of modalities and samples.
+3. Inspect the number and percentage of complete/incomplete samples.
+4. Inspect missing samples per modality.
+5. Determine whether missingness is modality-wise, single-wise, or combined.
+6. Only then select preprocessing, imputation, or modeling components.
+
+## 8. Preprocessing
+
+The documented `imml.preprocessing` API includes:
+
+- **Drop Modality** — remove a modality from the multi-modal input.
+- **Concatenate Modalities** — concatenate modalities.
+- **Single Modality** — apply or work with a single-modality operation.
+- **Add Missing Modalities** — introduce missing modalities.
+- **Sort Data** — sort multi-modal data consistently.
+- **Multi-Modal Transformer (`MMTransformer`)** — apply a compatible transformation across modalities.
+- **Normalizer NaN** — normalization functionality designed for NaN-containing data.
+- **Select Complete Samples** — select samples with complete modality availability.
+- **Select Incomplete Samples** — select samples with incomplete modality availability.
+
+Use preprocessing components rather than writing ad hoc modality manipulation when an existing utility matches the task.
+
+Example using a scikit-learn transformer:
+
+```python
+from sklearn.preprocessing import StandardScaler
+from imml.preprocessing import MMTransformer
+
+transformer = MMTransformer(StandardScaler())
+Xs_scaled = transformer.fit_transform(Xs)
+```
+
+This pattern applies a compatible single-modality transformer to each modality. Confirm the transformer's NaN behavior and the `MMTransformer` API requirements before using it with incomplete data.
+
+## 9. Multi-Modal Model Selection and Validation
+
+The `imml.model_selection` API documents:
+
+- `MultiModalSplitter`
+- `TrainTestMultiModalSplit`
+
+These utilities are intended to split multi-modal data while respecting the multi-modal structure.
+
+Validation principles:
+
+- Split samples consistently across all modalities.
+- Keep labels aligned with the corresponding samples.
+- Avoid leakage by fitting preprocessing and imputation only on training data when the estimator/workflow requires it.
+- Do not independently split each modality.
+- Preserve the original sample indices when combining predictions or evaluation results.
+- Check whether a splitter returns indices, split datasets, or another structure in its API documentation.
+
+API reference:
+https://imml.readthedocs.io/stable/main/modules/imml.html
+
+## 10. Scikit-learn and Lightning Compatibility
+
+### 10.1 Scikit-learn-style estimators
+
+iMML's traditional estimators are designed around scikit-learn conventions. The documented project guidance states that estimators inherit from `sklearn.base.BaseEstimator` and should follow familiar estimator patterns.
+
+Common methods, when implemented by a specific estimator, include:
+
+- `fit(Xs, y=None)`
+- `transform(Xs)`
+- `fit_transform(Xs, y=None)`
+- `predict(Xs)`
+- `fit_predict(Xs, y=None)`
+
+Do not assume that every estimator implements every method. Inspect the class API.
+
+### 10.2 PyTorch and Lightning AI
+
+iMML also includes PyTorch-based deep-learning components. Its deep-learning training workflows are compatible with Lightning (`lightning`), and the documentation includes examples importing:
+
+```python
+import torch
+import lightning as L
+```
+
+The exact model, data-loader, training-step, optimizer, and trainer interfaces are model-specific. Follow the corresponding class documentation and tutorial rather than assuming every deep model has an identical interface.
+
+The fusion components in `imml.fuse` are PyTorch modules and can be incorporated into a larger PyTorch/Lightning model.
+
+## 11. Validation, Utilities, and Visualization
+
+### Validation and conversion
+
+The `imml.utils` API documents:
+
+- `check_Xs_y` — validate multi-modal inputs and, where relevant, targets.
+- `convert_dataset_format` — convert dataset representations.
+
+Use the validator when appropriate instead of duplicating basic input checks.
+
+```python
+from imml.utils import check_Xs_y
+
+# Consult the installed version's API for the exact accepted arguments
+# and return behavior before calling this utility.
+```
+
+Do not assume the function signature or return value from its name alone.
+
+### Visualization
+
+The `imml.visualize` API documents:
+
+- Plot combinations.
+- Plot missing modality.
+- Plot PID.
+- Plot summary.
+
+These utilities can help inspect the modality structure, missingness patterns, and statistical interaction structure before or after modeling. Consult the API page for exact plotting signatures and accepted inputs.
+
+### Statistics
+
+The `imml.statistics` API documents `pid`, associated with partial information decomposition (PID). The algorithm guide lists it for numeric modalities. Check the API for its exact arguments and returned quantities.
+
+## 12. End-to-End Workflow Templates
+
+The following templates illustrate common workflows. They are intentionally conservative: use documented estimator signatures and verify method-specific requirements before adapting them.
+
+### Workflow A: Complete multi-modal clustering
+
+```python
+import numpy as np
+from imml.cluster import NEMO
+
+rng = np.random.default_rng(42)
+
+Xs = [
+    rng.normal(size=(100, 10)),
+    rng.normal(size=(100, 20)),
+]
+
+model = NEMO()
+labels = model.fit_predict(Xs)
+```
+
+A complete dataset is valid. Do not create missing values just because iMML focuses on incomplete multi-modal learning.
+
+### Workflow B: Simulate modality-wise missingness and cluster
+
+```python
+import numpy as np
+from imml.ampute import Amputer
+from imml.cluster import NEMO
+
+rng = np.random.default_rng(42)
+Xs = [
+    rng.normal(size=(100, 10)),
+    rng.normal(size=(100, 20)),
+]
+
+Xs_incomplete = Amputer(p=0.3, random_state=42).fit_transform(Xs)
+
+model = NEMO()
+labels = model.fit_predict(Xs_incomplete)
+```
+
+This illustrates the package's documented `Amputer` usage. Verify the amputation mechanism and parameter semantics in the API before interpreting `p` as a particular missingness rate or pattern.
+
+### Workflow C: Latent-factor representation
+
+```python
+from imml.decomposition import MOFA
+
+model = MOFA()
+Z = model.fit_transform(Xs)
+```
+
+Use the API documentation to configure factors and understand the returned representation.
+
+### Workflow D: Imputation followed by downstream analysis
+
+```python
+from imml.impute import MOFAImputer
+from imml.cluster import NEMO
+
+imputer = MOFAImputer()
+Xs_imputed = imputer.fit_transform(Xs_incomplete)
+
+clusterer = NEMO()
+labels = clusterer.fit_predict(Xs_imputed)
+```
+
+This is a conceptual pipeline. Confirm the installed `MOFAImputer` constructor and method compatibility, and ensure the imputer is fitted only on training data when evaluating generalization.
+
+### Workflow E: Deep representation fusion
+
+```python
+import torch
+from imml.fuse import AttentionFusion
+
+n_features = 64
+batch_size = 16
+
+# Replace these synthetic embeddings with modality encoder outputs.
+encoded_modalities = [
+    torch.randn(batch_size, n_features),
+    torch.randn(batch_size, n_features),
+]
+
+fusion = AttentionFusion(n_features=n_features)
+fused = fusion(encoded_modalities)
+```
+
+This illustrates the fusion-module input convention: a list of modality tensors with matching batch size and shared feature dimension.
+
+## 13. Common Errors and Agent Guardrails
+
+### Incorrect input structure
+
+Incorrect:
+
+```python
+# Do not stack unrelated modality feature spaces into one 3D tensor by default.
+X = np.random.random((100, 3, 10))
+```
+
+Preferred:
+
+```python
+Xs = [
+    np.random.random((100, 10)),
+    np.random.random((100, 20)),
+    np.random.random((100, 15)),
+]
+```
+
+### Misaligned samples
+
+Do not shuffle or sort one modality independently. If samples are reordered, apply the same permutation to every modality and to `y`.
+
+### Confusing missingness levels
+
+Do not interpret every NaN as an absent modality. A single NaN within a row is single-wise missingness; a row of NaNs denotes modality-wise missingness for that sample.
+
+### Treating zero as missing
+
+Zero may be a valid observation. Do not use zero to encode missingness unless a specific model explicitly defines that convention. In particular, the fusion tutorial documents a specific `missing_values=0` convention for EmbraceNet; this should not be generalized to the whole package.
+
+### Assuming universal missing-data support
+
+The package's overall purpose does not imply that every estimator handles every missingness pattern. Check the individual algorithm documentation.
+
+### Assuming universal backend support
+
+The framework-level data model includes NumPy, pandas, and PyTorch, but specific methods can have narrower requirements. Do not automatically convert between these backends without checking the estimator.
+
+### Assuming a universal estimator interface
+
+Traditional estimators follow scikit-learn conventions, while deep-learning components use PyTorch and Lightning-compatible workflows. Their constructors, data loaders, and training methods may differ.
+
+### Guessing optional dependencies
+
+Use the algorithm guide. Do not assume an algorithm is pure Python because it is imported from `imml.cluster`; some methods depend on Octave or deep-learning extras.
+
+### Leakage during evaluation
+
+Fit data-dependent preprocessing, feature selection, and imputation within each training fold when estimating out-of-sample performance. Do not fit these operations on the full dataset before cross-validation unless the evaluation design explicitly justifies it.
+
+## 14. How an AI Agent Should Work with iMML
+
+When asked to solve a multi-modal learning task, follow this sequence.
+
+### Step 1 — Understand the task
+
+Determine whether the user needs:
+
+- Classification
+- Clustering
+- Decomposition / latent representation
+- Feature selection
+- Imputation
+- Retrieval
+- Dataset exploration
+- Representation fusion
+- Statistical analysis
+- Survival analysis
+- Missingness simulation
+
+Do not select an algorithm before identifying the objective.
+
+### Step 2 — Understand the data
+
+Ask for or inspect:
+
+- Number of modalities.
+- Number of samples in each modality.
+- Feature dimensions and modality types.
+- Whether modalities are aligned by sample.
+- Whether data is complete or incomplete.
+- Whether missingness is modality-wise, single-wise, or combined.
+- Current representation: NumPy, pandas, PyTorch, raw text, image paths, or another model-specific format.
+- Target variable and label format for supervised tasks.
+
+Do not ask the user to repeat details already present in the conversation or accessible data.
+
+### Step 3 — Validate the data contract
+
+Check sample counts, row alignment, feature dimensions, dtypes, and missing-value representation. Use `imml.utils` utilities where appropriate.
+
+### Step 4 — Select a compatible method
+
+Consult the live algorithm selection guide. Verify:
+
+- Task fit.
+- Input modality compatibility.
+- Required dependencies.
+- Model-specific data preparation.
+- Missingness support.
+- Estimator or training interface.
+
+If the guide does not establish a capability, do not claim that it is supported. Inspect the implementation or ask for clarification.
+
+### Step 5 — Prepare the environment
+
+Install only the required extras and external runtimes. Confirm imports before running a full experiment.
+
+### Step 6 — Build a minimal reproducible example
+
+Start with a small subset or synthetic data with the same modality structure. Validate the output shape and type before scaling up.
+
+### Step 7 — Evaluate correctly
+
+Use multi-modal splitting utilities where appropriate. Avoid data leakage and keep all modalities and targets aligned.
+
+### Step 8 — Explain assumptions
+
+In generated code and explanations, state any assumptions about data type, missingness, dependencies, and model-specific preprocessing. Do not silently impute, drop samples, or convert data.
+
+## 15. Public API Map
+
+The official API reference currently documents the following areas and components.
+
+### `imml.ampute`
+
+- `Amputer`
+- `RemoveModalities`
+
+Use for simulating missingness or removing modalities. Check the API for the supported mechanisms, parameters, and output behavior.
+
+### `imml.classify`
+
+- `M3Care`
+- `MUSE`
+- `PAPPS`
+- `RAGPT`
+
+Supervised deep-learning classification components. Check model-specific input formats and data loaders.
+
+### `imml.cluster`
+
+- `DAIMC`
+- `EEIMVC`
+- `IMSCAGL`
+- `IMSR`
+- `IntegrAO`
+- `LFIMVC`
+- `MKKMIK`
+- `MONET`
+- `MRGCN`
+- `NEMO`
+- `OMVC`
+- `OPIMC`
+- `OSLFIMVC`
+- `PIMVC`
+- `SIMCADC`
+- `SUMO`
+
+Unsupervised multi-view/multi-modal clustering components.
+
+### `imml.decomposition`
+
+- `DFMF`
+- `JNMF`
+- `MOFA`
+
+Factorization and latent representation components.
+
+### `imml.explore`
+
+The API reference lists operations for dataset summaries, modality counts, sample counts, complete/incomplete samples, and missing samples by modality.
+
+### `imml.feature_selection`
+
+- `JNMFFeatureSelector`
+
+### `imml.impute`
+
+- `DFMFImputer`
+- `MOFAImputer`
+- `JNMFImputer`
+- `MissingModalityIndicator`
+- `ObservedModalityIndicator`
+
+### `imml.load`
+
+- `M3Care` dataset loader
+- `MRGCN` dataset loader
+- `MUSE` dataset loader
+- `RAGPT` dataset loader
+- `PAPPS` dataset loader
+
+Use the specific loader corresponding to the selected deep-learning method. Verify its constructor and expected input data.
+
+### `imml.model_selection`
+
+- `MultiModalSplitter`
+- `TrainTestMultiModalSplit`
+
+### `imml.preprocessing`
+
+- Drop Modality
+- Concatenate Modalities
+- Single Modality
+- Add Missing Modalities
+- Sort Data
+- `MMTransformer`
+- Normalizer NaN
+- Select Complete Samples
+- Select Incomplete Samples
+
+### `imml.statistics`
+
+- `pid`
+
+### `imml.survival`
+
+- `MultiSurv`
+
+Modules for survival analysis and risk prediction.
+
+### `imml.fuse`
+
+PyTorch fusion modules documented in the fusion tutorial:
+
+- `AttentionFusion`
+- `ConcatFusion`
+- `EmbraceNet`
+- `MaxFusion`
+- `MeanFusion`
+- `SumFusion`
+
+### `imml.utils`
+
+- `convert_dataset_format`
+- `check_Xs_y`
+
+### `imml.visualize`
+
+- Plot combinations
+- Plot missing modality
+- Plot PID
+- Plot summary
+
+The API reference is authoritative for exact import paths, class names, signatures, parameters, return types, and version-specific behavior:
+https://imml.readthedocs.io/stable/main/modules/imml.html
+
+## 16. Tutorials and Further Reading
+
+Use tutorials as runnable, implementation-level examples. They are especially useful for model-specific data formats and deep-learning workflows.
+
+- Tutorials index: https://imml.readthedocs.io/stable/auto_tutorials/index.html
+- Fusion of incomplete multi-modal representations: https://imml.readthedocs.io/stable/auto_tutorials/fuse_multi_modal_representations.html
+- Algorithm selection guide: https://imml.readthedocs.io/stable/main/alg_guidelines.html
+- Installation: https://imml.readthedocs.io/stable/main/installation.html
+- API reference: https://imml.readthedocs.io/stable/main/modules/imml.html
+- Contributing guide: https://imml.readthedocs.io/stable/development/contributing.html
+- Repository tutorials: https://github.com/ocbe-uio/imml/tree/main/tutorials
+
+## 17. Citation
+
+If iMML is used in academic work, cite the associated publication:
+
+López, A., Zobolas, J., Dumontier, T. et al. Multi-modal learning with incomplete data. *Nature Communications* (2026).
+
+https://doi.org/10.1038/s41467-026-77212-w
+
+```bibtex
+@article{lopez2026multi,
+  title={Multi-modal learning with incomplete data},
+  author={López, Alberto and Zobolas, John and Dumontier, Tanguy and Aittokallio, Tero},
+  journal={Nature Communications},
+  year={2026},
+  publisher={Nature Publishing Group UK London},
+  doi={10.1038/s41467-026-77212-w}
+}
+```
+
+## 18. Source-of-Truth Policy for Agents
+
+When documentation sources disagree or are incomplete, use this precedence:
+
+1. The installed version's source code and docstrings for exact runtime behavior.
+2. The version-matched official API documentation.
+3. The current algorithm selection guide for algorithm availability, modality types, and extra dependencies.
+4. The official tutorials for end-to-end usage patterns.
+5. This `llms-full.txt` for orientation and workflow guidance.
+
+This file is an extended guide, not a replacement for version-specific API documentation. Do not invent method signatures, constructor parameters, missingness guarantees, or return types that are not established by the relevant implementation or documentation.
