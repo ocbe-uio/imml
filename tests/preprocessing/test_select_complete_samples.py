@@ -25,20 +25,14 @@ def sample_data():
     return output
 
 
-def test_select_complete_samples_class(sample_data):
+@pytest.mark.parametrize("use_class", [True, False], ids=["class", "function"])
+def test_select_complete_samples(use_class, sample_data):
     for Xs in sample_data:
-        transformer = SelectCompleteSamples()
-        transformed_Xs = transformer.fit_transform(Xs)
-        type(transformed_Xs[0]) is type(Xs[0])
-        expected_values = [17, 17, 17]
-        for transformed_X, expected_value in zip(transformed_Xs, expected_values):
-            assert len(transformed_X) == expected_value
-
-
-def test_select_complete_samples_function(sample_data):
-    for Xs in sample_data:
-        transformed_Xs = select_complete_samples(Xs)
-        type(transformed_Xs[0]) is type(Xs[0])
+        if use_class:
+            transformed_Xs = SelectCompleteSamples().fit_transform(Xs)
+        else:
+            transformed_Xs = select_complete_samples(Xs)
+        assert isinstance(transformed_Xs[0], type(Xs[0]))
         expected_values = [17, 17, 17]
         for transformed_X, expected_value in zip(transformed_Xs, expected_values):
             assert len(transformed_X) == expected_value
@@ -53,7 +47,7 @@ def test_select_complete_samples_return_y(sample_data):
             if isinstance(Xs[0], torch.Tensor):
                 y = torch.from_numpy(y)
         transformed_Xs, y = select_complete_samples(Xs, y)
-        type(transformed_Xs[0]) is type(Xs[0])
+        assert isinstance(transformed_Xs[0], type(Xs[0]))
         expected_values = [17, 17, 17]
         for transformed_X, expected_value in zip(transformed_Xs, expected_values):
             assert len(transformed_X) == expected_value
@@ -73,7 +67,7 @@ def test_select_complete_samples_multiple_types(sample_data):
     sample_data = (Xs_pandas, Xs_numpy)
     for Xs in sample_data:
         transformed_Xs = select_complete_samples(Xs)
-        type(transformed_Xs[0]) is type(Xs[0])
+        assert isinstance(transformed_Xs[0], type(Xs[0]))
         expected_values = [17, 17, 17]
         for transformed_X, expected_value in zip(transformed_Xs, expected_values):
             assert len(transformed_X) == expected_value

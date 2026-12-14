@@ -2,13 +2,13 @@ import importlib
 import sys
 from unittest.mock import patch
 import pytest
-import numpy as np
 
 from imml.ampute import Amputer
 from imml.cluster import LFIMVC as estimator
 from imml import octavemodule_installed
 from tests import ENGINES
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels, assert_embedding, assert_n_iter
 
 
 sample_data = make_sample_data(n_samples=8, n_features=5, splits=(2, 4))
@@ -37,17 +37,11 @@ def test_default_params(Xs, engine):
     model = estimator(random_state=42, engine=engine)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
-    assert not np.isnan(model.embedding_).any().any()
-    assert model.embedding_.shape == (n_samples, model.n_clusters)
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
+    assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
     assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
     assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
-    assert model.n_iter_ > 0
+    assert_n_iter(model)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -67,46 +61,32 @@ def test_invalid_params():
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-@pytest.mark.parametrize("Xs", sample_data)
-def test_fit_predict(Xs, engine):
+def test_fit_predict(engine):
     n_clusters = 3
     for Xs in sample_data:
         model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert len(np.unique(labels)) == n_clusters
-        assert min(labels) == 0
-        assert max(labels) == (n_clusters - 1)
-        assert not np.isnan(labels).any()
-        assert not np.isnan(model.embedding_).any().any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters)
+        assert_cluster_labels(labels, n_samples, n_clusters)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
         assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
         assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
-        assert model.n_iter_ > 0
+        assert_n_iter(model)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-@pytest.mark.parametrize("Xs", sample_data)
-def test_missing_values_handling(Xs, engine):
+def test_missing_values_handling(engine):
     n_clusters = 3
     for Xs in sample_data:
         model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
         Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert len(np.unique(labels)) == n_clusters
-        assert min(labels) == 0
-        assert max(labels) == (n_clusters - 1)
-        assert not np.isnan(labels).any()
-        assert not np.isnan(model.embedding_).any().any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters)
+        assert_cluster_labels(labels, n_samples, n_clusters)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
         assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
         assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
-        assert model.n_iter_ > 0
+        assert_n_iter(model)
 
 
 if __name__ == "__main__":

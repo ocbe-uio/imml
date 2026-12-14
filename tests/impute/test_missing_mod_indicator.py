@@ -40,7 +40,7 @@ def test_get_missing_mod_indicator(sample_data):
         sample_data = sample_data[:2]
     for Xs in sample_data:
         indicator = get_missing_mod_indicator(Xs)
-        np.equal(indicator, observed_mod_indicator)
+        np.testing.assert_array_equal(indicator, observed_mod_indicator)
 
 
 def test_missing_mod_indicator_class(sample_data):
@@ -53,4 +53,4 @@ def test_missing_mod_indicator_class(sample_data):
     for Xs in sample_data:
         transformer = MissingModIndicator()
         indicator = transformer.fit_transform(Xs)
-        np.equal(indicator, observed_mod_indicator)
+        np.testing.assert_array_equal(indicator, observed_mod_indicator)

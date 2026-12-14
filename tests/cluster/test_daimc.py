@@ -2,13 +2,13 @@ import importlib
 import sys
 from unittest.mock import patch
 import pytest
-import numpy as np
 
 from imml.ampute import Amputer
 from imml.cluster import DAIMC as estimator
 from imml import octavemodule_installed
 from tests import ENGINES
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels, assert_embedding
 
 sample_data = make_sample_data(n_samples=40, n_features=10, splits=(3, 5))
 
@@ -36,14 +36,8 @@ def test_default_params(Xs, engine):
     model = estimator(random_state=42, engine=engine)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
-    assert not np.isnan(model.embedding_).any().any()
-    assert model.embedding_.shape[0] == n_samples
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
+    assert_embedding(model.embedding_, n_samples, check_finite=True)
     assert len(model.U_) == len(Xs)
     assert len(model.B_) == len(Xs)
 
@@ -71,14 +65,8 @@ def test_fit_predict(Xs, engine):
     model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (n_clusters - 1)
-    assert not np.isnan(labels).any()
-    assert not np.isnan(model.embedding_).any().any()
-    assert model.embedding_.shape == (n_samples, n_clusters)
+    assert_cluster_labels(labels, n_samples, n_clusters)
+    assert_embedding(model.embedding_, n_samples, n_clusters, check_finite=True)
     assert len(model.U_) == len(Xs)
     assert len(model.B_) == len(Xs)
     assert model.U_[0].shape == (Xs[0].shape[1], n_clusters)
@@ -93,14 +81,8 @@ def test_missing_values_handling(Xs, engine):
     model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (n_clusters - 1)
-    assert not np.isnan(labels).any()
-    assert not np.isnan(model.embedding_).any().any()
-    assert model.embedding_.shape == (n_samples, n_clusters)
+    assert_cluster_labels(labels, n_samples, n_clusters)
+    assert_embedding(model.embedding_, n_samples, n_clusters, check_finite=True)
     assert len(model.U_) == len(Xs)
     assert len(model.B_) == len(Xs)
     assert model.U_[0].shape == (Xs[0].shape[1], n_clusters)

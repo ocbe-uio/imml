@@ -1,11 +1,11 @@
 from string import ascii_lowercase
 import pytest
-import numpy as np
 import pandas as pd
 
 from imml.ampute import Amputer
 from imml.cluster import SUMO
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels, assert_embedding
 
 sample_data = make_sample_data(n_samples=20, n_features=10, splits=(3, 5))
 
@@ -15,13 +15,8 @@ def test_default_params(Xs):
     model = SUMO(random_state=42, n_clusters=5)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
-    assert model.embedding_.shape == (n_samples, model.n_clusters)
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
+    assert_embedding(model.embedding_, n_samples, model.n_clusters)
     assert len(model.similarity_) == len(Xs)
     assert model.similarity_["0"].shape == (n_samples, n_samples)
     assert len(model.cophenet_list_) == model.rep
@@ -34,13 +29,8 @@ def test_custom_parameters():
     for Xs in sample_data:
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert len(np.unique(labels)) == n_clusters
-        assert min(labels) == 0
-        assert max(labels) == (n_clusters - 1)
-        assert not np.isnan(labels).any()
-        assert model.embedding_.shape == (n_samples, n_clusters)
+        assert_cluster_labels(labels, n_samples, n_clusters)
+        assert_embedding(model.embedding_, n_samples, n_clusters)
         assert len(model.similarity_) == len(Xs)
         assert model.similarity_["0"].shape == (n_samples, n_samples)
         assert len(model.cophenet_list_) == model.rep
@@ -75,13 +65,8 @@ def test_fit_predict():
     for Xs in sample_data:
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert len(np.unique(labels)) == n_clusters
-        assert min(labels) == 0
-        assert max(labels) == (n_clusters - 1)
-        assert not np.isnan(labels).any()
-        assert model.embedding_.shape == (n_samples, n_clusters)
+        assert_cluster_labels(labels, n_samples, n_clusters)
+        assert_embedding(model.embedding_, n_samples, n_clusters)
         assert len(model.similarity_) == len(Xs)
         assert model.similarity_["0"].shape == (n_samples, n_samples)
         assert len(model.cophenet_list_) == model.rep
@@ -94,13 +79,8 @@ def test_missing_values_handling():
         Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert len(np.unique(labels)) == n_clusters
-        assert min(labels) == 0
-        assert max(labels) == (n_clusters - 1)
-        assert not np.isnan(labels).any()
-        assert model.embedding_.shape == (n_samples, n_clusters)
+        assert_cluster_labels(labels, n_samples, n_clusters)
+        assert_embedding(model.embedding_, n_samples, n_clusters)
         assert len(model.similarity_) == len(Xs)
         assert model.similarity_["0"].shape == (n_samples, n_samples)
         assert len(model.cophenet_list_) == model.rep

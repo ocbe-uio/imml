@@ -2,13 +2,13 @@ import pytest
 import importlib
 import sys
 from unittest.mock import patch
-import numpy as np
 
 from imml.ampute import Amputer
 from imml.cluster import OPIMC as estimator
 from imml import octavemodule_installed
 from tests import ENGINES
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels_in_range, assert_embedding
 
 
 sample_data = make_sample_data(n_samples=40, n_features=10, splits=(3, 5))
@@ -37,13 +37,8 @@ def test_default_params(Xs, engine):
     model = estimator(random_state=42, engine=engine)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert min(labels) == 0
-    assert max(labels) < model.n_clusters
-    assert not np.isnan(labels).any()
-    assert not np.isnan(model.embedding_).any()
-    assert model.embedding_.shape == (n_samples, model.n_clusters)
+    assert_cluster_labels_in_range(labels, n_samples, model.n_clusters)
+    assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -63,38 +58,26 @@ def test_invalid_params():
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-@pytest.mark.parametrize("Xs", sample_data)
-def test_fit_predict(Xs, engine):
+def test_fit_predict(engine):
     n_clusters = 3
     for Xs in sample_data:
         model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert min(labels) == 0
-        assert max(labels) < model.n_clusters
-        assert not np.isnan(labels).any()
-        assert not np.isnan(model.embedding_).any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters)
+        assert_cluster_labels_in_range(labels, n_samples, model.n_clusters)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-@pytest.mark.parametrize("Xs", sample_data)
-def test_missing_values_handling(Xs, engine):
+def test_missing_values_handling(engine):
     n_clusters = 2
     for Xs in sample_data:
         model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
         Xs = Amputer(p=0.3, random_state=42).fit_transform(Xs)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert min(labels) == 0
-        assert max(labels) < model.n_clusters
-        assert not np.isnan(labels).any()
-        assert not np.isnan(model.embedding_).any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters)
+        assert_cluster_labels_in_range(labels, n_samples, model.n_clusters)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -104,13 +87,8 @@ def test_multibatch(engine):
         model = estimator(n_clusters=n_clusters, engine=engine, batch_size=3, random_state=42)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert min(labels) == 0
-        assert max(labels) < model.n_clusters
-        assert not np.isnan(labels).any()
-        assert not np.isnan(model.embedding_).any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters)
+        assert_cluster_labels_in_range(labels, n_samples, model.n_clusters)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -120,13 +98,8 @@ def test_multipass(engine):
         model = estimator(n_clusters=n_clusters, engine=engine, num_passes=2, random_state=42)
         n_samples = len(Xs[0])
         labels = model.fit_predict(Xs)
-        assert labels is not None
-        assert len(labels) == n_samples
-        assert min(labels) == 0
-        assert max(labels) < model.n_clusters
-        assert not np.isnan(labels).any()
-        assert not np.isnan(model.embedding_).any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters)
+        assert_cluster_labels_in_range(labels, n_samples, model.n_clusters)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
 
 
 if __name__ == "__main__":

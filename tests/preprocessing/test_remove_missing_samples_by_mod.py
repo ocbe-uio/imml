@@ -23,18 +23,13 @@ def sample_data():
     return output
 
 
-def test_remove_missing_sample_by_mod_class(sample_data):
+@pytest.mark.parametrize("use_class", [True, False], ids=["class", "function"])
+def test_remove_missing_sample_by_mod(use_class, sample_data):
     for Xs in sample_data:
-        transformer = RemoveMissingSamplesByMod()
-        transformed_Xs = transformer.fit_transform(Xs)
-        expected_values = [18, 19, 20]
-        for transformed_X, expected_value in zip(transformed_Xs, expected_values):
-            assert len(transformed_X) == expected_value
-
-
-def test_remove_missing_sample_by_mod_function(sample_data):
-    for Xs in sample_data:
-        transformed_Xs = remove_missing_samples_by_mod(Xs)
+        if use_class:
+            transformed_Xs = RemoveMissingSamplesByMod().fit_transform(Xs)
+        else:
+            transformed_Xs = remove_missing_samples_by_mod(Xs)
         expected_values = [18, 19, 20]
         for transformed_X, expected_value in zip(transformed_Xs, expected_values):
             assert len(transformed_X) == expected_value
