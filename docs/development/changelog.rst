@@ -36,6 +36,9 @@ In development
 
 Updates in this release:
 
+- |MajorFeature| We have added an AI policy to support the use of AI tools.
+- |MajorFeature| We have added the llms.txt and llms-full.txt files to make the framework readable for AI agents.
+
 :mod:`imml.impute`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - |Fix| :class:`~imml.impute.MOFAImputer` and :class:`~imml.impute.DFMFImputer` now fill missing values for
