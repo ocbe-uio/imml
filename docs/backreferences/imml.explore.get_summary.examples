@@ -22,7 +22,7 @@ Examples using ``imml.explore.get_summary``
   .. image:: /auto_tutorials/images/thumb/sphx_glr_multi_modal_data_statistics_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_multi_modal_data_statistics.py`
+  :doc:`/auto_tutorials/multi_modal_data_statistics`
 
 .. raw:: html
 
@@ -32,7 +32,7 @@ Examples using ``imml.explore.get_summary``
 
 .. only:: not html
 
- * :ref:`sphx_glr_auto_tutorials_multi_modal_data_statistics.py`
+ * :doc:`/auto_tutorials/multi_modal_data_statistics`
 
 .. raw:: html
 
@@ -43,7 +43,7 @@ Examples using ``imml.explore.get_summary``
   .. image:: /auto_tutorials/images/thumb/sphx_glr_generate_missing_modalities_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_generate_missing_modalities.py`
+  :doc:`/auto_tutorials/generate_missing_modalities`
 
 .. raw:: html
 
@@ -53,7 +53,7 @@ Examples using ``imml.explore.get_summary``
 
 .. only:: not html
 
- * :ref:`sphx_glr_auto_tutorials_generate_missing_modalities.py`
+ * :doc:`/auto_tutorials/generate_missing_modalities`
 
 .. thumbnail-parent-div-close
 

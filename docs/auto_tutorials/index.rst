@@ -17,6 +17,10 @@ Questions or feedback?
 - Open an issue: https://github.com/ocbe-uio/imml/issues
 - Contributions are welcome: https://imml.readthedocs.io/stable/development/contributing.html.
 
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
 
 .. raw:: html
 
@@ -33,7 +37,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_fuse_multi_modal_representations_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_fuse_multi_modal_representations.py`
+  :doc:`/auto_tutorials/fuse_multi_modal_representations`
 
 .. raw:: html
 
@@ -50,7 +54,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_multi_modal_data_statistics_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_multi_modal_data_statistics.py`
+  :doc:`/auto_tutorials/multi_modal_data_statistics`
 
 .. raw:: html
 
@@ -67,7 +71,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_generate_missing_modalities_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_generate_missing_modalities.py`
+  :doc:`/auto_tutorials/generate_missing_modalities`
 
 .. raw:: html
 
@@ -84,7 +88,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_survival_analysis_multisurv_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_survival_analysis_multisurv.py`
+  :doc:`/auto_tutorials/survival_analysis_multisurv`
 
 .. raw:: html
 
@@ -101,7 +105,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_cluster_incomplete_mmd_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_cluster_incomplete_mmd.py`
+  :doc:`/auto_tutorials/cluster_incomplete_mmd`
 
 .. raw:: html
 
@@ -118,7 +122,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_impute_multi_modal_data_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_impute_multi_modal_data.py`
+  :doc:`/auto_tutorials/impute_multi_modal_data`
 
 .. raw:: html
 
@@ -135,7 +139,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_classify_incomplete_vision_language_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_classify_incomplete_vision_language.py`
+  :doc:`/auto_tutorials/classify_incomplete_vision_language`
 
 .. raw:: html
 
@@ -152,7 +156,7 @@ Questions or feedback?
   .. image:: /auto_tutorials/images/thumb/sphx_glr_select_and_extract_features_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_select_and_extract_features.py`
+  :doc:`/auto_tutorials/select_and_extract_features`
 
 .. raw:: html
 

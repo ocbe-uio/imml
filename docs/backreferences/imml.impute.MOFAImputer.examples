@@ -22,7 +22,7 @@ Examples using ``imml.impute.MOFAImputer``
   .. image:: /auto_tutorials/images/thumb/sphx_glr_impute_multi_modal_data_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_impute_multi_modal_data.py`
+  :doc:`/auto_tutorials/impute_multi_modal_data`
 
 .. raw:: html
 
@@ -32,7 +32,7 @@ Examples using ``imml.impute.MOFAImputer``
 
 .. only:: not html
 
- * :ref:`sphx_glr_auto_tutorials_impute_multi_modal_data.py`
+ * :doc:`/auto_tutorials/impute_multi_modal_data`
 
 .. thumbnail-parent-div-close
 

@@ -1091,40 +1091,12 @@
   {
    "is_class": false,
    "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
    "module": "pandas",
    "module_short": "pandas",
    "name": "DataFrame"
   }
  ],
  "clinical.select_dtypes": [
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame.select_dtypes"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame.select_dtypes"
-  },
   {
    "is_class": false,
    "is_explicit": false,
@@ -1269,47 +1241,12 @@
   {
    "is_class": false,
    "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
    "module": "pandas",
    "module_short": "pandas",
    "name": "DataFrame"
   }
  ],
  "df.columns": [
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.indexes.base",
-   "module_short": "pandas.core.indexes.base",
-   "name": "Index"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.indexes",
-   "module_short": "pandas.core.indexes",
-   "name": "Index"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "Index"
-  },
   {
    "is_class": false,
    "is_explicit": false,
@@ -1370,20 +1307,6 @@
   }
  ],
  "df.drop": [
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame.drop"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame.drop"
-  },
   {
    "is_class": false,
    "is_explicit": false,
@@ -1498,20 +1421,6 @@
   }
  ],
  "df.select_dtypes": [
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame.select_dtypes"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame.select_dtypes"
-  },
   {
    "is_class": false,
    "is_explicit": false,
@@ -1689,8 +1598,8 @@
   {
    "is_class": false,
    "is_explicit": false,
-   "module": "io",
-   "module_short": "io",
+   "module": "_io",
+   "module_short": "_io",
    "name": "StringIO"
   }
  ],
@@ -1698,22 +1607,22 @@
   {
    "is_class": true,
    "is_explicit": false,
-   "module": "io",
-   "module_short": "io",
+   "module": "_io",
+   "module_short": "_io",
    "name": "StringIO"
   },
   {
    "is_class": true,
    "is_explicit": false,
-   "module": "io",
-   "module_short": "io",
+   "module": "_io",
+   "module_short": "_io",
    "name": "_TextIOBase"
   },
   {
    "is_class": true,
    "is_explicit": false,
-   "module": "io",
-   "module_short": "io",
+   "module": "_io",
+   "module_short": "_io",
    "name": "_IOBase"
   },
   {
@@ -1760,40 +1669,12 @@
   {
    "is_class": false,
    "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
    "module": "pandas",
    "module_short": "pandas",
    "name": "DataFrame"
   }
  ],
  "pd.DataFrame": [
-  {
-   "is_class": true,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": true,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
   {
    "is_class": true,
    "is_explicit": false,
@@ -2271,47 +2152,12 @@
   {
    "is_class": false,
    "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
    "module": "pandas",
    "module_short": "pandas",
    "name": "DataFrame"
   }
  ],
  "y.columns": [
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.indexes.base",
-   "module_short": "pandas.core.indexes.base",
-   "name": "Index"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.indexes",
-   "module_short": "pandas.core.indexes",
-   "name": "Index"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "Index"
-  },
   {
    "is_class": false,
    "is_explicit": false,
@@ -2324,40 +2170,12 @@
   {
    "is_class": false,
    "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
    "module": "pandas",
    "module_short": "pandas",
    "name": "DataFrame"
   }
  ],
  "y_train": [
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": false,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
   {
    "is_class": false,
    "is_explicit": false,

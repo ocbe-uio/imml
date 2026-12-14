@@ -12,6 +12,9 @@ To address this gap, we have developed `iMML`, a Python package designed for mul
 .. centered::
     **Overview of iMML for multi-modal learning with incomplete data**.
 
+`iMML` is designed primarily to address incomplete multi-modal learning, but it is equally applicable to fully
+observed multi-modal datasets. Missing data is supported at both the modality level and the individual observation
+(feature-value) level.
 
 Key features
 ------------
