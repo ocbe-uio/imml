@@ -16,6 +16,11 @@ def sample_data():
     return Xs_pandas, Xs_numpy
 
 
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
+
+
 def test_init(sample_data):
     n_components = 5
     dfmf = DFMF(n_components=n_components, max_iter=200, init_type='random', n_run=3, random_state=42)
@@ -25,37 +30,36 @@ def test_init(sample_data):
     assert dfmf.n_run == 3
     assert dfmf.random_state == 42
 
-def test_fit(sample_data):
-    Xs_pandas, Xs_numpy = sample_data
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_fit(Xs):
     n_components = 5
     dfmf = DFMF(n_components=n_components, max_iter=10, random_state=42)
-    for Xs in [Xs_pandas, Xs_numpy]:
-        dfmf.fit(Xs)
-        assert hasattr(dfmf, 'fuser_')
-        assert hasattr(dfmf, 'transformer_')
-        assert hasattr(dfmf, 'ts_')
-        assert len(dfmf.ts_) == len(Xs)
+    dfmf.fit(Xs)
+    assert hasattr(dfmf, 'fuser_')
+    assert hasattr(dfmf, 'transformer_')
+    assert hasattr(dfmf, 'ts_')
+    assert len(dfmf.ts_) == len(Xs)
 
-def test_transform(sample_data):
-    Xs_pandas, Xs_numpy = sample_data
-    n_components = 5
-    dfmf = DFMF(n_components=n_components, max_iter=10, random_state=42)
-    for Xs in [Xs_pandas, Xs_numpy]:
-        n_samples = len(Xs[0])
-        dfmf.fit(Xs)
-        transformed_X = dfmf.transform(Xs)
-        assert transformed_X.shape == (n_samples, n_components)
 
-def test_missing_values_handling(sample_data):
-    Xs_pandas, Xs_numpy = sample_data
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_transform(Xs):
     n_components = 5
     dfmf = DFMF(n_components=n_components, max_iter=10, random_state=42)
-    for Xs in [Xs_pandas, Xs_numpy]:
-        Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
-        n_samples = len(Xs[0])
-        transformed_X = dfmf.fit_transform(Xs)
-        assert not np.isnan(transformed_X).any().any()
-        assert transformed_X.shape == (n_samples, n_components)
+    n_samples = len(Xs[0])
+    dfmf.fit(Xs)
+    transformed_X = dfmf.transform(Xs)
+    assert transformed_X.shape == (n_samples, n_components)
+
+
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_missing_values_handling(Xs):
+    n_components = 5
+    dfmf = DFMF(n_components=n_components, max_iter=10, random_state=42)
+    Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
+    n_samples = len(Xs[0])
+    transformed_X = dfmf.fit_transform(Xs)
+    assert not np.isnan(transformed_X).any().any()
+    assert transformed_X.shape == (n_samples, n_components)
 
 def test_dfmf_invalid_params():
     with pytest.raises(ValueError, match="Invalid n_components"):

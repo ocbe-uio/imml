@@ -26,24 +26,33 @@ def sample_data():
     return Xs_pandas, Xs_numpy
 
 
-@pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_default_params(sample_data):
-    transformer = JNMFImputer(random_state=42)
-    for Xs in sample_data:
-        transformed_Xs = transformer.fit_transform(Xs)
-        assert len(transformed_Xs) == len(Xs)
-        assert transformed_Xs[0].shape == Xs[0].shape
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
 
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_transform(sample_data):
+@pytest.mark.parametrize(
+    "Xs", [0, 1], indirect=True, ids=["pandas", "numpy"]
+)
+def test_default_params(Xs):
     transformer = JNMFImputer(random_state=42)
-    for Xs in sample_data:
-        transformer.fit(Xs)
-        transformed_Xs = transformer.transform(Xs)
-        assert len(transformed_Xs) == len(Xs)
-        assert transformed_Xs[0].shape == Xs[0].shape
-        assert not any([np.isnan(transformed_X).any().any() for transformed_X in transformed_Xs])
+    transformed_Xs = transformer.fit_transform(Xs)
+    assert len(transformed_Xs) == len(Xs)
+    assert transformed_Xs[0].shape == Xs[0].shape
+
+
+@pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
+@pytest.mark.parametrize(
+    "Xs", [0, 1], indirect=True, ids=["pandas", "numpy"]
+)
+def test_transform(Xs):
+    transformer = JNMFImputer(random_state=42)
+    transformer.fit(Xs)
+    transformed_Xs = transformer.transform(Xs)
+    assert len(transformed_Xs) == len(Xs)
+    assert transformed_Xs[0].shape == Xs[0].shape
+    assert not any([np.isnan(transformed_X).any().any() for transformed_X in transformed_Xs])
 
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")

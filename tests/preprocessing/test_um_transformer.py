@@ -25,17 +25,30 @@ def sample_data():
     return Xs_pandas, Xs_numpy
 
 
-def test_transformer(sample_data):
-    transformer = UMTransformer(transformer=KNNImputer(n_neighbors=1))
-    for Xs in sample_data:
-        transformer.fit(Xs)
-        transformed_Xs = transformer.transform(Xs)
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
 
-        assert len(transformed_Xs) == 2
-        check_is_fitted(transformer.transformer)
-        for X, transformed_X in zip(Xs, transformed_Xs):
-            assert np.equal(X.shape, transformed_X.shape).all()
-            assert np.all(~np.isnan(transformed_X))
+
+_input_formats = [0, 1, *([2] if deepmodule_installed else [])]
+_input_format_ids = ["pandas", "numpy", *(
+    ["torch"] if deepmodule_installed else []
+)]
+
+
+@pytest.mark.parametrize(
+    "Xs", _input_formats, indirect=True, ids=_input_format_ids
+)
+def test_transformer(Xs):
+    transformer = UMTransformer(transformer=KNNImputer(n_neighbors=1))
+    transformer.fit(Xs)
+    transformed_Xs = transformer.transform(Xs)
+
+    assert len(transformed_Xs) == 2
+    check_is_fitted(transformer.transformer)
+    for X, transformed_X in zip(Xs, transformed_Xs):
+        assert np.equal(X.shape, transformed_X.shape).all()
+        assert np.all(~np.isnan(transformed_X))
 
 
 def test_invalid_transformer():

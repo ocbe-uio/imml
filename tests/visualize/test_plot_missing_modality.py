@@ -17,15 +17,22 @@ def sample_data():
     return Xs_pandas, Xs_numpy
 
 
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
+
+
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Plot tests never ends on Windows")
-def test_plot_missing_modality(sample_data):
-    for Xs in sample_data:
-        fig, ax = plot_missing_modality(Xs)
-        assert fig is not None and ax is not None
-        assert ax.get_xlabel() == "Modality"
-        assert ax.get_ylabel() == "Samples"
-        xticks = ax.get_xticks()
-        assert len(xticks) == len(Xs)
+@pytest.mark.parametrize(
+    "Xs", [0, 1], indirect=True, ids=["pandas", "numpy"]
+)
+def test_plot_missing_modality(Xs):
+    fig, ax = plot_missing_modality(Xs)
+    assert fig is not None and ax is not None
+    assert ax.get_xlabel() == "Modality"
+    assert ax.get_ylabel() == "Samples"
+    xticks = ax.get_xticks()
+    assert len(xticks) == len(Xs)
 
 
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Plot tests never ends on Windows")

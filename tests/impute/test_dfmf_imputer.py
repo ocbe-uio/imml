@@ -14,13 +14,21 @@ def sample_data():
     Xs_pandas, Xs_numpy = [X1, X2], [X1.values, X2.values]
     return Xs_pandas, Xs_numpy
 
-def test_default_params(sample_data):
+
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
+
+
+@pytest.mark.parametrize(
+    "Xs", [0, 1], indirect=True, ids=["pandas", "numpy"]
+)
+def test_default_params(Xs):
     transformer = DFMFImputer(random_state=42)
-    for Xs in sample_data:
-        transformed_Xs = transformer.fit_transform(Xs)
-        assert len(transformed_Xs) == len(Xs)
-        assert transformed_Xs[0].shape == Xs[0].shape
-        assert not any([np.isnan(transformed_X).any().any() for transformed_X in transformed_Xs])
+    transformed_Xs = transformer.fit_transform(Xs)
+    assert len(transformed_Xs) == len(Xs)
+    assert transformed_Xs[0].shape == Xs[0].shape
+    assert not any([np.isnan(transformed_X).any().any() for transformed_X in transformed_Xs])
 
 
 def test_non_default_index(sample_data):

@@ -25,71 +25,72 @@ def sample_data():
     return Xs_pandas, Xs_numpy
 
 
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
+
+
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_default_params(sample_data):
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_default_params(Xs):
     transformer = estimator(random_state=42)
-    for Xs in sample_data:
-        transformer.fit(Xs)
-        assert hasattr(transformer, 'selected_features_')
-        assert hasattr(transformer, 'weights_')
-        assert (len(transformer.selected_features_) == transformer.n_components)
-        assert (len(transformer.selected_features_) == len(transformer.weights_))
-
+    transformer.fit(Xs)
+    assert hasattr(transformer, 'selected_features_')
+    assert hasattr(transformer, 'weights_')
+    assert (len(transformer.selected_features_) == transformer.n_components)
+    assert (len(transformer.selected_features_) == len(transformer.weights_))
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_fit(sample_data):
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_fit(Xs):
     n_components = 5
     transformer = estimator(n_components=n_components, max_iter=10, random_state=42)
-    for Xs in sample_data:
-        transformer.fit(Xs)
-        assert hasattr(transformer, 'selected_features_')
-        assert hasattr(transformer, 'weights_')
-        assert (len(transformer.selected_features_) == transformer.n_components)
-        assert (len(transformer.selected_features_) == len(transformer.weights_))
-
+    transformer.fit(Xs)
+    assert hasattr(transformer, 'selected_features_')
+    assert hasattr(transformer, 'weights_')
+    assert (len(transformer.selected_features_) == transformer.n_components)
+    assert (len(transformer.selected_features_) == len(transformer.weights_))
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_transform(sample_data):
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_transform(Xs):
     n_components = 5
     transformer = estimator(n_components=n_components, random_state=42)
-    for Xs in sample_data:
-        n_samples = len(Xs[0])
-        transformer.fit(Xs)
-        transformed_X = transformer.transform(Xs)
-        transformed_X = np.concatenate(transformed_X, axis=1)
-        assert transformed_X.shape == (n_samples, n_components)
-
+    n_samples = len(Xs[0])
+    transformer.fit(Xs)
+    transformed_X = transformer.transform(Xs)
+    transformed_X = np.concatenate(transformed_X, axis=1)
+    assert transformed_X.shape == (n_samples, n_components)
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_param_selectby(sample_data):
+@pytest.mark.parametrize("select_by", ["max", "component", "average"])
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_param_selectby(Xs, select_by):
     n_components = 5
-    for select_by in ["max", "component", "average"]:
-        transformer = estimator(n_components=n_components, select_by=select_by, random_state=42)
-        for Xs in sample_data:
-            n_samples = len(Xs[0])
-            transformed_X = transformer.fit_transform(Xs)
-            transformed_X = np.concatenate(transformed_X, axis=1)
-            assert transformed_X.shape == (n_samples, n_components)
-            assert hasattr(transformer, 'selected_features_')
-            assert hasattr(transformer, 'weights_')
-            assert (len(transformer.selected_features_) == transformer.n_components)
-            assert (len(transformer.selected_features_) == len(transformer.weights_))
-
+    transformer = estimator(n_components=n_components, select_by=select_by, random_state=42)
+    n_samples = len(Xs[0])
+    transformed_X = transformer.fit_transform(Xs)
+    transformed_X = np.concatenate(transformed_X, axis=1)
+    assert transformed_X.shape == (n_samples, n_components)
+    assert hasattr(transformer, 'selected_features_')
+    assert hasattr(transformer, 'weights_')
+    assert (len(transformer.selected_features_) == transformer.n_components)
+    assert (len(transformer.selected_features_) == len(transformer.weights_))
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
-def test_missing_values_handling(sample_data):
+@pytest.mark.parametrize("Xs", [0, 1], indirect=True, ids=["pandas", "numpy"])
+def test_missing_values_handling(Xs):
     n_components = 5
     transformer = estimator(n_components=n_components, random_state=42)
-    for Xs in sample_data:
-        Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
-        n_samples = len(Xs[0])
-        transformed_X = transformer.fit_transform(Xs)
-        transformed_X = np.concatenate(transformed_X, axis=1)
-        assert transformed_X.shape == (n_samples, n_components)
-        assert hasattr(transformer, 'selected_features_')
-        assert hasattr(transformer, 'weights_')
-        assert (len(transformer.selected_features_) == transformer.n_components)
-        assert (len(transformer.selected_features_) == len(transformer.weights_))
+    Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
+    n_samples = len(Xs[0])
+    transformed_X = transformer.fit_transform(Xs)
+    transformed_X = np.concatenate(transformed_X, axis=1)
+    assert transformed_X.shape == (n_samples, n_components)
+    assert hasattr(transformer, 'selected_features_')
+    assert hasattr(transformer, 'weights_')
+    assert (len(transformer.selected_features_) == transformer.n_components)
+    assert (len(transformer.selected_features_) == len(transformer.weights_))
 
 
 @pytest.mark.skipif(not nnTensor_installed, reason="nnTensor is not installed.")
