@@ -9,6 +9,9 @@ if deepmodule_installed:
     import torch
 
 
+DATA_TYPES = ["pandas", "numpy"] + (["torch"] if deepmodule_installed else [])
+
+
 @pytest.fixture
 def sample_data():
     X = np.random.default_rng(42).random((20, 10))
@@ -23,16 +26,21 @@ def sample_data():
     return output
 
 
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[DATA_TYPES.index(request.param)]
+
+
 @pytest.mark.parametrize("use_class", [True, False], ids=["class", "function"])
-def test_remove_incom_samples_by_mod(use_class, sample_data):
-    for Xs in sample_data:
-        if use_class:
-            transformed_Xs = RemoveIncomSamplesByMod().fit_transform(Xs)
-        else:
-            transformed_Xs = remove_incom_samples_by_mod(Xs)
-        expected_values = [18, 19, 19]
-        for transformed_X, expected_value in zip(transformed_Xs, expected_values):
-            assert len(transformed_X) == expected_value
+@pytest.mark.parametrize("Xs", DATA_TYPES, indirect=True)
+def test_remove_incom_samples_by_mod(use_class, Xs):
+    if use_class:
+        transformed_Xs = RemoveIncomSamplesByMod().fit_transform(Xs)
+    else:
+        transformed_Xs = remove_incom_samples_by_mod(Xs)
+    expected_values = [18, 19, 19]
+    for transformed_X, expected_value in zip(transformed_Xs, expected_values):
+        assert len(transformed_X) == expected_value
 
 
 if __name__ == "__main__":

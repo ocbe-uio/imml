@@ -61,32 +61,32 @@ def test_invalid_params():
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-def test_fit_predict(engine):
+@pytest.mark.parametrize("Xs", sample_data)
+def test_fit_predict(Xs, engine):
     n_clusters = 3
-    for Xs in sample_data:
-        model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
-        n_samples = len(Xs[0])
-        labels = model.fit_predict(Xs)
-        assert_cluster_labels(labels, n_samples, n_clusters)
-        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
-        assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
-        assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
-        assert_n_iter(model)
+    model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
+    n_samples = len(Xs[0])
+    labels = model.fit_predict(Xs)
+    assert_cluster_labels(labels, n_samples, n_clusters)
+    assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
+    assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
+    assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
+    assert_n_iter(model)
 
 
 @pytest.mark.parametrize("engine", ENGINES)
-def test_missing_values_handling(engine):
+@pytest.mark.parametrize("Xs", sample_data)
+def test_missing_values_handling(Xs, engine):
     n_clusters = 3
-    for Xs in sample_data:
-        model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
-        Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
-        n_samples = len(Xs[0])
-        labels = model.fit_predict(Xs)
-        assert_cluster_labels(labels, n_samples, n_clusters)
-        assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
-        assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
-        assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
-        assert_n_iter(model)
+    model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
+    Xs = Amputer(p= 0.3, random_state=42).fit_transform(Xs)
+    n_samples = len(Xs[0])
+    labels = model.fit_predict(Xs)
+    assert_cluster_labels(labels, n_samples, n_clusters)
+    assert_embedding(model.embedding_, n_samples, model.n_clusters, check_finite=True)
+    assert model.HP_.shape == (n_samples, model.n_clusters, len(Xs))
+    assert model.WP_.shape == (model.n_clusters, model.n_clusters, len(Xs))
+    assert_n_iter(model)
 
 
 if __name__ == "__main__":
