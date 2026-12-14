@@ -178,7 +178,9 @@ class MRGCN(LightningModule):
             loss_x += self.criterion(h_2, batch[X_idx])
 
         self.kmeans_.fit(z.detach().cpu().numpy())
-        cluster_layer = torch.tensor(self.kmeans_.cluster_centers_).to(z.device)
+        cluster_layer = torch.as_tensor(
+            self.kmeans_.cluster_centers_, dtype=torch.float32, device=z.device
+        )
         q = 1.0 / (1.0 + torch.sum(torch.pow(z.unsqueeze(1) - cluster_layer, 2), 2))
         q = q.pow(1)
         q = torch.t(torch.t(q) / torch.sum(q, 1))
@@ -244,11 +246,9 @@ class MRGCN(LightningModule):
 
     @staticmethod
     def _comp(g):
-        g = g + torch.eye(g.shape[0])
-        g = torch.tensor(g)
+        g = (g + torch.eye(g.shape[0], dtype=g.dtype, device=g.device)).float()
         d = torch.diag(g.sum(dim=1))
-        d = torch.tensor(d)
-        s = pow(d, -0.5)
+        s = d.pow(-0.5)
         where_are_inf = torch.isinf(s)
         s[where_are_inf] = 0
         s = torch.matmul(torch.matmul(s, g), s).to(torch.float32)

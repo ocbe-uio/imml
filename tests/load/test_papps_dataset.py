@@ -36,6 +36,7 @@ def test_default_params(Xs):
     Xs,y = Xs
     dataset = PAPPSDataset(Xs=Xs, y=y)
     assert len(dataset) == len(Xs[0])
+    assert all(X.dtype == torch.float32 for X in dataset.Xs)
     assert hasattr(dataset, 'Xs')
     assert len(dataset.Xs) == len(Xs)
     assert hasattr(dataset, 'y')

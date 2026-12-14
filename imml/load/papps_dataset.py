@@ -40,6 +40,8 @@ class PAPPSDataset(Dataset):
         if len(y) != len(Xs[0]):
             raise ValueError("Invalid y. It must have the same number of samples as each view.")
         Xs = as_tensor_Xs(Xs)
+        Xs = [X.float() if isinstance(X, torch.Tensor) else torch.as_tensor(X, dtype=torch.float32)
+               for X in Xs]
         y = as_tensor_X(y).float()
         observed_y = torch.isfinite(y)
 
