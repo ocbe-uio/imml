@@ -624,9 +624,41 @@
   {
    "is_class": false,
    "is_explicit": false,
+   "module": "_cython_3_3_1",
+   "module_short": "_cython_3_3_1",
+   "name": "cython_function_or_method"
+  },
+  {
+   "is_class": false,
+   "is_explicit": false,
    "module": "numpy.random",
    "module_short": "numpy.random",
    "name": "default_rng"
+  }
+ ],
+ "np.repeat": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "numpy",
+   "module_short": "numpy",
+   "name": "_ArrayFunctionDispatcher"
+  },
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "numpy",
+   "module_short": "numpy",
+   "name": "repeat"
+  }
+ ],
+ "outcome_Xs": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "builtins",
+   "module_short": "builtins",
+   "name": "list"
   }
  ],
  "p": [
@@ -639,20 +671,6 @@
   }
  ],
  "pd.DataFrame": [
-  {
-   "is_class": true,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame"
-  },
-  {
-   "is_class": true,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame"
-  },
   {
    "is_class": true,
    "is_explicit": false,
@@ -774,20 +792,6 @@
   }
  ],
  "pd.DataFrame.from_dict": [
-  {
-   "is_class": true,
-   "is_explicit": false,
-   "module": "pandas.core.frame",
-   "module_short": "pandas.core.frame",
-   "name": "DataFrame.from_dict"
-  },
-  {
-   "is_class": true,
-   "is_explicit": false,
-   "module": "pandas.core",
-   "module_short": "pandas.core",
-   "name": "DataFrame.from_dict"
-  },
   {
    "is_class": true,
    "is_explicit": false,
@@ -1052,6 +1056,15 @@
    "module": "builtins",
    "module_short": "builtins",
    "name": "list"
+  }
+ ],
+ "y": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "numpy",
+   "module_short": "numpy",
+   "name": "ndarray"
   }
  ]
 }

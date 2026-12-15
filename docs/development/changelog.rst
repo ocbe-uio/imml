@@ -30,14 +30,26 @@ Change tags (adopted from `Scikit-learn
 
 - |API| : you will need to change your code to have the same effect in the future; or a feature will be removed in the future.
 
+
 Version 0.8.0
 -------------
-In development
+December 15, 2026
 
 Updates in this release:
 
 - |MajorFeature| We have added an AI policy to support the use of AI tools.
 - |MajorFeature| We have added the llms.txt and llms-full.txt files to make the framework readable for AI agents.
+
+:mod:`imml.ampute`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- |Feature| :class:`~imml.ampute.Amputer` now supports value-dependent MNAR
+  grouping with ``factor="x"`` (standardized features reduced by PCA) or
+  ``factor="y"`` (one-dimensional outcomes). The default ``factor=None``
+  preserves the existing random MNAR behavior.
+- |Feature| Added ``noise_ratio`` for factor-based MNAR to reassign a fraction
+  of samples to another group's missingness pattern while preserving the
+  requested incomplete-sample count when feasible.
+
 
 :mod:`imml.impute`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

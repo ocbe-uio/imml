@@ -31,6 +31,7 @@ modalities may be partially observed or entirely missing.
 What you will learn:
 
 - The four amputation (missingness) mechanisms supported by `iMML` (PM, MCAR, MNAR, MEM).
+- How to make MNAR sample selection depend on features or outcomes and add pattern noise.
 - How to generate modality-wise incomplete multi-modal datasets with ``Amputer``.
 - How to visualize missingness patterns across modalities with ``plot_missing_modality``.
 - How missingness mechanisms and rates affect per-modality data availability.
@@ -40,12 +41,12 @@ Missingness mechanisms:
 - Partial missing (PM): some modalities are fully observed for all samples, while others are partially missing at random.
 - Missing completely at random (MCAR): missing modalities occur randomly across samples.
 - Missing not at random (MNAR): certain samples are missing in specific modalities due to factors that influence missingness.
-- Mutually exclusive missing (MEM): incomplete samples have only one observed modality (an extreme case of MNAR).
+- Mutually exclusive missing (MEM): incomplete samples have only one observed modality (an extreme case).
 
 This tutorial is fully reproducible and uses a small synthetic dataset. You can easily
 replace the data-loading section with your own data following the same structure.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-35
+.. GENERATED FROM PYTHON SOURCE LINES 31-36
 
 .. code-block:: Python
 
@@ -61,12 +62,12 @@ replace the data-loading section with your own data following the same structure
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-38
+.. GENERATED FROM PYTHON SOURCE LINES 37-39
 
 Step 1: Import required libraries
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-48
+.. GENERATED FROM PYTHON SOURCE LINES 39-49
 
 .. code-block:: Python
 
@@ -84,10 +85,17 @@ Step 1: Import required libraries
 
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Error importing in API mode: ImportError('/home/alberto/anaconda3/envs/imml_new/lib/python3.14/site-packages/_rinterface_cffi_api.abi3.so: undefined symbol: R_existsVarInFrame')
+    Trying to import in ABI mode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-58
+
+.. GENERATED FROM PYTHON SOURCE LINES 50-59
 
 Step 2: Load the dataset
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -99,7 +107,7 @@ Using your own data:
 - Each Xs[i] should be a 2D array-like (pandas DataFrame or NumPy array) of shape (n_samples, n_features_i).
 - All modalities must refer to the same samples and be aligned by row.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-66
+.. GENERATED FROM PYTHON SOURCE LINES 59-67
 
 .. code-block:: Python
 
@@ -118,14 +126,14 @@ Using your own data:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-71
+.. GENERATED FROM PYTHON SOURCE LINES 68-72
 
 Step 3: Simulate missing data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Using ``Amputer``, we introduce missing data to simulate a scenario where some modalities are missing. Here,
 80% of the samples will be incomplete following a random missing (MCAR) pattern.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-78
+.. GENERATED FROM PYTHON SOURCE LINES 72-79
 
 .. code-block:: Python
 
@@ -143,12 +151,12 @@ Using ``Amputer``, we introduce missing data to simulate a scenario where some m
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-81
+.. GENERATED FROM PYTHON SOURCE LINES 80-82
 
 We can visualize which modalities are missing using a binary color map (black = observed, white = missing).
 Each row is a sample; each column is a modality.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-83
+.. GENERATED FROM PYTHON SOURCE LINES 82-84
 
 .. code-block:: Python
 
@@ -166,15 +174,16 @@ Each row is a sample; each column is a modality.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 84-85
+.. GENERATED FROM PYTHON SOURCE LINES 85-86
 
 We can also show how is the distribution of the combinations using ``plot_combinations``.
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-87
+.. GENERATED FROM PYTHON SOURCE LINES 86-89
 
 .. code-block:: Python
 
     _ = plot_combinations(Xs=transformed_Xs)
+
 
 
 
@@ -188,14 +197,51 @@ We can also show how is the distribution of the combinations using ``plot_combin
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-92
+.. GENERATED FROM PYTHON SOURCE LINES 90-99
+
+Step 3b: Make MNAR missingness depend on outcomes
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Set ``factor="y"`` to group samples by their one-dimensional outcome. One
+outcome group remains complete, while other groups receive distinct modality
+missingness patterns. ``noise_ratio`` can reassign rows to another group's
+pattern; the requested number of incomplete samples remains controlled by p
+when that reassignment is feasible. To derive groups from features instead,
+use ``factor="x"``; each modality is standardized, reduced to its first
+principal component, and the concatenated components are grouped with KMeans.
+
+.. GENERATED FROM PYTHON SOURCE LINES 99-108
+
+.. code-block:: Python
+
+
+    y = np.repeat([0, 1], n_samples // 2)
+    amputer = Amputer(
+        mechanism="mnar", p=0.5, factor="y", noise_ratio=0.2, random_state=random_state
+    )
+    outcome_Xs = amputer.fit_transform(Xs, y=y)
+    _ = plot_missing_modality(Xs=outcome_Xs)
+
+
+
+
+
+.. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_003.png
+   :alt: generate missing modalities
+   :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_003.png
+   :class: sphx-glr-single-img
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 109-113
 
 Step 4: Compare amputation mechanisms
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 We now illustrate the four different amputation patterns: mutually exclusive missing (MEM),
 partial missing (PM), missing completely at random (MCAR), and missing not at random (MNAR).
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-113
+.. GENERATED FROM PYTHON SOURCE LINES 113-134
 
 .. code-block:: Python
 
@@ -223,21 +269,21 @@ partial missing (PM), missing completely at random (MCAR), and missing not at ra
 
 
 
-.. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_003.png
+.. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_004.png
    :alt: Mutually exclusive missing, Partial missing, Missing completely at random, Missing not at random
-   :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_003.png
+   :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_004.png
    :class: sphx-glr-single-img
 
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-116
+.. GENERATED FROM PYTHON SOURCE LINES 135-137
 
 As shown in the table below, all cases have the same numbers of complete and incomplete samples overall.
 However, the number of observed samples in each modality varies with the missingness pattern.
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-119
+.. GENERATED FROM PYTHON SOURCE LINES 137-140
 
 .. code-block:: Python
 
@@ -322,14 +368,14 @@ However, the number of observed samples in each modality varies with the missing
     <br />
     <br />
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-124
+.. GENERATED FROM PYTHON SOURCE LINES 141-145
 
 Step 5: Vary the missingness rate
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Next, we explore how patterns behave as we increase the percentage of incomplete samples. We amputate a
 random multi-modal dataset under each mechanism at different missingness rates.
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-144
+.. GENERATED FROM PYTHON SOURCE LINES 145-165
 
 .. code-block:: Python
 
@@ -361,15 +407,8 @@ random multi-modal dataset under each mechanism at different missingness rates.
 
     *
 
-      .. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_004.png
-         :alt: Mutually exclusive missing, Partial missing, Missing completely at random, Missing not at random
-         :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_004.png
-         :class: sphx-glr-multi-img
-
-    *
-
       .. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_005.png
-         :alt: generate missing modalities
+         :alt: Mutually exclusive missing, Partial missing, Missing completely at random, Missing not at random
          :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_005.png
          :class: sphx-glr-multi-img
 
@@ -420,6 +459,13 @@ random multi-modal dataset under each mechanism at different missingness rates.
       .. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_012.png
          :alt: generate missing modalities
          :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_012.png
+         :class: sphx-glr-multi-img
+
+    *
+
+      .. image-sg:: /auto_tutorials/images/sphx_glr_generate_missing_modalities_013.png
+         :alt: generate missing modalities
+         :srcset: /auto_tutorials/images/sphx_glr_generate_missing_modalities_013.png
          :class: sphx-glr-multi-img
 
 
@@ -476,7 +522,7 @@ random multi-modal dataset under each mechanism at different missingness rates.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-150
+.. GENERATED FROM PYTHON SOURCE LINES 166-171
 
 Conclusion
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -487,7 +533,7 @@ machine learning models in the presence of incomplete data.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.905 seconds)
+   **Total running time of the script:** (0 minutes 6.969 seconds)
 
 
 .. _sphx_glr_download_auto_tutorials_generate_missing_modalities.py:

@@ -47,7 +47,7 @@ jobs:
         uv pip install ".[tests]" $PIP_BREAK_FLAG
     - name: Test base
       run: |
-        uv run pytest --cov=imml
+        uv run pytest -n 8 --dist=loadfile --cov=imml
     - name: Test linux
       if: runner.os == 'Linux'
       run: |
@@ -90,17 +90,17 @@ jobs:
     - name: Test r
       run: |
         uv pip install ".[r]" $PIP_BREAK_FLAG
-        uv run pytest --cov=imml
+        uv run pytest -n 8 --dist=loadfile --cov=imml
     - name: Test octave
       if: runner.os != 'Windows'
       run: |
         uv pip install ".[octave]" $PIP_BREAK_FLAG
-        uv run pytest --cov=imml
+        uv run pytest -n 8 --dist=loadfile --cov=imml
     - name: Test deep
       if: runner.os != 'Windows'
       run: |
         uv pip install ".[deep]" $PIP_BREAK_FLAG
-        uv run pytest --cov=imml --cov-report=term --cov-report json
+        uv run pytest -n 8 --dist=loadfile --cov=imml --cov-report=term --cov-report json
     - name: Test docs
       run: |
         uv pip install ".[docs]" $PIP_BREAK_FLAG

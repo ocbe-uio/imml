@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:04.354** total execution time for 8 files **from auto_tutorials**:
+**00:11.323** total execution time for 8 files **from auto_tutorials**:
 
 .. container::
 
@@ -32,6 +32,9 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
+   * - :ref:`sphx_glr_auto_tutorials_generate_missing_modalities.py` (``generate_missing_modalities.py``)
+     - 00:06.969
+     - 0.0
    * - :ref:`sphx_glr_auto_tutorials_survival_analysis_multisurv.py` (``survival_analysis_multisurv.py``)
      - 00:04.354
      - 0.0
@@ -42,9 +45,6 @@ Computation times
      - 00:00.000
      - 0.0
    * - :ref:`sphx_glr_auto_tutorials_fuse_multi_modal_representations.py` (``fuse_multi_modal_representations.py``)
-     - 00:00.000
-     - 0.0
-   * - :ref:`sphx_glr_auto_tutorials_generate_missing_modalities.py` (``generate_missing_modalities.py``)
      - 00:00.000
      - 0.0
    * - :ref:`sphx_glr_auto_tutorials_impute_multi_modal_data.py` (``impute_multi_modal_data.py``)

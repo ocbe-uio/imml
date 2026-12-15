@@ -100,7 +100,7 @@ Before submitting a pull request, ensure:
 
 -  Tests: Provide unit tests to validate functionality and type correctness.
 
--  Local Testing: Ensure all tests pass locally using ``pytest``. Install dependencies:
+-  Local Testing: Ensure all tests pass locally using ``pytest-xdist``. Install dependencies:
 
     .. code:: bash
 
@@ -110,13 +110,13 @@ Before submitting a pull request, ensure:
 
     .. code:: bash
 
-        pytest
+        pytest-xdist
 
-   or you can run pytest on a single test file by
+   or you can run pytest-xdist on a single test file by
 
     .. code:: bash
 
-        pytest path/to/test.py
+        pytest-xdist path/to/test.py
 
 .. _guidelines:
 
