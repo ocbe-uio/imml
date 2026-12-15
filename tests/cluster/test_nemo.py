@@ -2,11 +2,11 @@ import importlib
 import sys
 from unittest.mock import patch
 import pytest
-import numpy as np
 
 from imml.ampute import Amputer
 from imml.cluster import NEMO
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels, assert_embedding
 
 try:
     from rpy2.robjects.packages import importr, PackageNotInstalledError
@@ -71,15 +71,9 @@ def test_default_params(Xs, engine):
     model = estimator(random_state=42, engine=engine)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters_
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters_, max_label=model.n_clusters - 1)
     if engine == "python":
-        assert not np.isnan(model.embedding_).any().any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters_)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters_, check_finite=True)
     assert model.affinity_matrix_.shape == (n_samples, n_samples)
     assert len(model.num_neighbors_) == len(Xs)
     assert model.num_neighbors_[0] > 0
@@ -91,14 +85,9 @@ def test_custom_parameters(Xs, engine):
     model = estimator(n_clusters=list(range(2, 4)), num_neighbors=3, random_state=42, engine=engine)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters_
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters_ - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters_)
     if engine == "python":
-        assert model.embedding_.shape == (n_samples, model.n_clusters_)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters_)
     assert model.affinity_matrix_.shape == (n_samples, n_samples)
     assert len(model.num_neighbors_) == len(Xs)
     assert model.num_neighbors_[0] > 0
@@ -116,14 +105,9 @@ def test_fit_predict(Xs, engine):
     model = estimator(n_clusters=n_clusters, engine=engine, random_state=42)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(np.unique(labels)) == model.n_clusters_
-    assert min(labels) == 0
-    assert max(labels) == (n_clusters - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters_, max_label=n_clusters - 1)
     if engine == "python":
-        assert not np.isnan(model.embedding_).any().any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters_)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters_, check_finite=True)
     assert model.affinity_matrix_.shape == (n_samples, n_samples)
     assert len(model.num_neighbors_) == len(Xs)
     assert model.num_neighbors_[0] > 0
@@ -136,14 +120,9 @@ def test_missing_values_handling(Xs, engine):
     Xs = Amputer(p=0.3, random_state=42).fit_transform(Xs)
     n_samples = len(Xs[0])
     labels = model.fit_predict(Xs)
-    assert labels is not None
-    assert len(np.unique(labels)) == model.n_clusters_
-    assert min(labels) == 0
-    assert max(labels) == (n_clusters - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters_, max_label=n_clusters - 1)
     if engine == "python":
-        assert not np.isnan(model.embedding_).any().any()
-        assert model.embedding_.shape == (n_samples, model.n_clusters_)
+        assert_embedding(model.embedding_, n_samples, model.n_clusters_, check_finite=True)
     assert model.affinity_matrix_.shape == (n_samples, n_samples)
     assert len(model.num_neighbors_) == len(Xs)
     assert model.num_neighbors_[0] > 0

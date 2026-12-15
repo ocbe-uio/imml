@@ -4,7 +4,6 @@ L = pytest.importorskip("lightning")
 import importlib
 import sys
 from unittest.mock import patch
-import numpy as np
 from lightning import Trainer
 from torch.utils.data import DataLoader
 
@@ -12,6 +11,7 @@ from imml.ampute import Amputer
 from imml.cluster import IntegrAO
 from imml.load import IntegrAODataset
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels, assert_embedding
 
 L.seed_everything(42)
 estimator = IntegrAO
@@ -44,13 +44,8 @@ def test_default_params(Xs):
     train_dataloader = DataLoader(dataset=train_data, batch_size=n_samples, shuffle=False)
     trainer.test(model, train_dataloader)
     labels = trainer.predict(model, train_dataloader)[0]
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
-    assert len(model.embedding_) == n_samples
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
+    assert_embedding(model.embedding_, n_samples)
 
 
 def test_invalid_params():
@@ -82,15 +77,9 @@ def test_missing_values_handling(Xs):
     trainer.fit(model, train_dataloader)
     train_dataloader = DataLoader(dataset=train_data, batch_size=len(Xs[0]), shuffle=False)
     labels = trainer.predict(model, train_dataloader)[0]
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
     embedding_ = model.embedding_
-    assert not np.isnan(embedding_).any().any()
-    assert len(embedding_) == n_samples
+    assert_embedding(embedding_, n_samples, check_finite=True)
 
 
 @pytest.mark.skipif(sys.platform.startswith("darwin"), reason="Error with MPS")

@@ -23,11 +23,24 @@ def sample_data():
     return output
 
 
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
+
+
+_input_formats = [0, 1, *([2] if deepmodule_installed else [])]
+_input_format_ids = ["pandas", "numpy", *(
+    ["torch"] if deepmodule_installed else []
+)]
+
+
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Plot tests never ends on Windows")
-def test_plot_combinations(sample_data):
-    for Xs in sample_data:
-        ax = plot_summary(Xs)
-        assert ax is not None
+@pytest.mark.parametrize(
+    "Xs", _input_formats, indirect=True, ids=_input_format_ids
+)
+def test_plot_combinations(Xs):
+    ax = plot_summary(Xs)
+    assert ax is not None
 
 
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Plot tests never ends on Windows")

@@ -17,19 +17,26 @@ def sample_data():
     return Xs_pandas, Xs_numpy
 
 
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[request.param]
+
+
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Plot tests never ends on Windows")
-def test_plot_combinations(sample_data):
-    for Xs in sample_data:
-        fig, axes = plot_combinations(Xs)
-        assert fig is not None and axes is not None
-        ax = axes[0, 1]
-        assert ax.get_xlabel() == ""
-        assert ax.get_ylabel() == "Intersection size"
-        ax = axes[1, 0]
-        assert ax.get_xlabel() == "Set size"
-        assert ax.get_ylabel() == ""
-        ax = axes[1, 1]
-        assert ax.get_ylabel() == ""
+@pytest.mark.parametrize(
+    "Xs", [0, 1], indirect=True, ids=["pandas", "numpy"]
+)
+def test_plot_combinations(Xs):
+    fig, axes = plot_combinations(Xs)
+    assert fig is not None and axes is not None
+    ax = axes[0, 1]
+    assert ax.get_xlabel() == ""
+    assert ax.get_ylabel() == "Intersection size"
+    ax = axes[1, 0]
+    assert ax.get_xlabel() == "Set size"
+    assert ax.get_ylabel() == ""
+    ax = axes[1, 1]
+    assert ax.get_ylabel() == ""
 
 
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="Plot tests never ends on Windows")

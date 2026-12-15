@@ -1,0 +1,42 @@
+
+
+Examples using ``imml.MultiSurvDataset``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+.. start-sphx-glr-thumbnails
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Survival analysis models time-to-event outcomes, where some samples may be censored because the event was not observed during follow-up. In this tutorial, we show how to use MultiSurv with Lightning to train a small multi-modal survival model.">
+
+.. only:: html
+
+  .. image:: /auto_tutorials/images/thumb/sphx_glr_survival_analysis_multisurv_thumb.png
+    :alt:
+
+  :doc:`/auto_tutorials/survival_analysis_multisurv`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Survival analysis with incomplete multi-modal data</div>
+    </div>
+
+
+.. only:: not html
+
+ * :doc:`/auto_tutorials/survival_analysis_multisurv`
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+

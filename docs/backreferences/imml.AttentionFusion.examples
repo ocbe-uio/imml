@@ -1,0 +1,42 @@
+
+
+Examples using ``imml.AttentionFusion``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+.. start-sphx-glr-thumbnails
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The imml.fuse module contains PyTorch modules for combining modality representations, even when not all modalities are available, after each modality has been encoded into a shared feature space. This tutorial shows common fusion strategies.">
+
+.. only:: html
+
+  .. image:: /auto_tutorials/images/thumb/sphx_glr_fuse_multi_modal_representations_thumb.png
+    :alt:
+
+  :doc:`/auto_tutorials/fuse_multi_modal_representations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fusing incomplete multi-modal representations</div>
+    </div>
+
+
+.. only:: not html
+
+ * :doc:`/auto_tutorials/fuse_multi_modal_representations`
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+

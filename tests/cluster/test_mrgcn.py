@@ -16,6 +16,7 @@ from imml.preprocessing import MMTransformer
 from imml.cluster import MRGCN
 from imml.load import MRGCNDataset
 from tests._sample_data import make_sample_data
+from tests.cluster._assertions import assert_cluster_labels, assert_embedding
 
 L.seed_everything(42)
 estimator = MRGCN
@@ -46,14 +47,9 @@ def test_default_params(Xs):
     trainer.fit(model, train_dataloader)
     train_dataloader = DataLoader(dataset=train_data, batch_size=n_samples, shuffle=False)
     labels = trainer.predict(model, train_dataloader)[0]
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
     embedding_ = model._embedding(batch=next(iter(train_dataloader))).detach().cpu().numpy()
-    assert len(embedding_) == n_samples
+    assert_embedding(embedding_, n_samples)
 
 
 def test_invalid_params():
@@ -95,15 +91,9 @@ def test_missing_values_handling(Xs):
     trainer.fit(model, train_dataloader)
     train_dataloader = DataLoader(dataset=train_data, batch_size=len(transformed_Xs[0]), shuffle=False)
     labels = trainer.predict(model, train_dataloader)[0]
-    assert labels is not None
-    assert len(labels) == n_samples
-    assert len(np.unique(labels)) == model.n_clusters
-    assert min(labels) == 0
-    assert max(labels) == (model.n_clusters - 1)
-    assert not np.isnan(labels).any()
+    assert_cluster_labels(labels, n_samples, model.n_clusters)
     embedding_ = model._embedding(batch=next(iter(train_dataloader))).detach().cpu().numpy()
-    assert not np.isnan(embedding_).any().any()
-    assert len(embedding_) == n_samples
+    assert_embedding(embedding_, n_samples, check_finite=True)
 
 
 if __name__ == "__main__":

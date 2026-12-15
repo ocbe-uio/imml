@@ -32,7 +32,7 @@ def _category_contrastive_loss(representations, labels, num_classes):
 
 
 def _make_progressive_ratios(class_distribution):
-    distribution = class_distribution.detach().cpu().numpy().copy()
+    distribution = class_distribution.detach().cpu().float().numpy().copy()
     indexed_counts = sorted(enumerate(distribution), key=lambda pair: pair[1])
     max_count = distribution.max()
     if max_count <= 0:
@@ -67,6 +67,8 @@ def _dual_objective(value, class_probabilities, sample_scales, entropy_weights, 
 def _opt_solver(probabilities, target_distribution, num_iter=10, tolerance=0.1, newton_iter=30):
     from scipy import optimize
 
+    probabilities = probabilities.float()
+    target_distribution = target_distribution.float()
     entropy = -(probabilities * torch.log(probabilities + 1e-6)).sum(dim=1)
     entropy_weights = 1 / (entropy + 1e-10)
     probabilities_np = probabilities.detach().cpu().numpy()

@@ -231,3 +231,6 @@ def remove_prefix_from_rst(app, exception):
 def setup(app):
     app.add_js_file("js/copybutton.js")
     app.connect("build-finished", remove_prefix_from_rst)
+
+# Copy root llms.txt and llms-full.txt to the root of the built HTML documentation
+html_extra_path = [os.path.abspath("../llms.txt"), os.path.abspath("../llms-full.txt")]

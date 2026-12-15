@@ -91,7 +91,7 @@ Step 1: Import required libraries
 Step 2: Generate a dataset
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 ``Xs`` is a list of modalities. Each modality has shape ``(n_samples, n_features_i)`` and all modalities must be
-aligned by row. ``y`` has two columns: event indicator (where 1 means the event was observed and 0 means the
+aligned by row. ``y`` has two columns: event X (where 1 means the event was observed and 0 means the
 sample was censored) and survival time. We will use the breast cancer dataset (Desmedt, C., Piette, F., Loi et al.)
 from scikit-survival. For the two modalities, we will use the clinical and gene expression data.
 
@@ -133,6 +133,7 @@ from scikit-survival. For the two modalities, we will use the clinical and gene 
 
  .. code-block:: none
 
+    Seed set to 42
     Samples: 198     Modalities: 2   Features: [6, 76]
 
     event
@@ -219,6 +220,15 @@ dimensions and only a few time intervals.
 
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    GPU available: False, used: False
+    TPU available: False, using: 0 TPU cores
+    💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+    `Trainer.fit` stopped: `max_epochs=3` reached.
+
 
 
 
@@ -292,7 +302,7 @@ This example illustrates how `iMML` enables multi-modal survival analysis with m
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.290 seconds)
+   **Total running time of the script:** (0 minutes 4.354 seconds)
 
 
 .. _sphx_glr_download_auto_tutorials_survival_analysis_multisurv.py:

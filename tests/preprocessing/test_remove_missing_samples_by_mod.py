@@ -9,6 +9,9 @@ if deepmodule_installed:
     import torch
 
 
+DATA_TYPES = ["pandas", "numpy"] + (["torch"] if deepmodule_installed else [])
+
+
 @pytest.fixture
 def sample_data():
     X = np.random.default_rng(42).random((20, 10))
@@ -23,21 +26,21 @@ def sample_data():
     return output
 
 
-def test_remove_missing_sample_by_mod_class(sample_data):
-    for Xs in sample_data:
-        transformer = RemoveMissingSamplesByMod()
-        transformed_Xs = transformer.fit_transform(Xs)
-        expected_values = [18, 19, 20]
-        for transformed_X, expected_value in zip(transformed_Xs, expected_values):
-            assert len(transformed_X) == expected_value
+@pytest.fixture
+def Xs(request, sample_data):
+    return sample_data[DATA_TYPES.index(request.param)]
 
 
-def test_remove_missing_sample_by_mod_function(sample_data):
-    for Xs in sample_data:
+@pytest.mark.parametrize("use_class", [True, False], ids=["class", "function"])
+@pytest.mark.parametrize("Xs", DATA_TYPES, indirect=True)
+def test_remove_missing_sample_by_mod(use_class, Xs):
+    if use_class:
+        transformed_Xs = RemoveMissingSamplesByMod().fit_transform(Xs)
+    else:
         transformed_Xs = remove_missing_samples_by_mod(Xs)
-        expected_values = [18, 19, 20]
-        for transformed_X, expected_value in zip(transformed_Xs, expected_values):
-            assert len(transformed_X) == expected_value
+    expected_values = [18, 19, 20]
+    for transformed_X, expected_value in zip(transformed_Xs, expected_values):
+        assert len(transformed_X) == expected_value
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ Examples using ``imml.visualize.plot_pid``
   .. image:: /auto_tutorials/images/thumb/sphx_glr_multi_modal_data_statistics_thumb.png
     :alt:
 
-  :ref:`sphx_glr_auto_tutorials_multi_modal_data_statistics.py`
+  :doc:`/auto_tutorials/multi_modal_data_statistics`
 
 .. raw:: html
 
@@ -32,7 +32,7 @@ Examples using ``imml.visualize.plot_pid``
 
 .. only:: not html
 
- * :ref:`sphx_glr_auto_tutorials_multi_modal_data_statistics.py`
+ * :doc:`/auto_tutorials/multi_modal_data_statistics`
 
 .. thumbnail-parent-div-close
 
