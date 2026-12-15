@@ -18,27 +18,48 @@ MIN_FACTOR_GROUPS = 2
 
 class Amputer(BaseEstimator, TransformerMixin):
     r"""
-    Simulate an incomplete multi-modal dataset with block-wise missing data from a fully observed multi-modal dataset.
+    Simulate block-wise missingness in a fully observed multi-modal dataset.
+
+    With factor-based MNAR, samples are grouped by their feature values or outcomes.
+    One group remains complete, and each other group receives a distinct missingness
+    pattern. The factor controls sample selection; ``weights`` continues to control
+    the number of modalities missing from each pattern.
 
     Parameters
     ----------
-    p: float, default=0.1
-        Percentage of incomplete samples.
-    mechanism: str, default="mem"
-        One of ["mem", 'mcar', 'mnar', 'pm'], corresponding to mutually exclusive missing, missing completely at random,
-        missing not at random, and partial missing, respectively.
-    weights: list, default=None
-        The probabilities associated with each number of missing modalities. If not given, the sample
-        assumes a uniform distribution. Only used if mechanism = "mnar" or mechanism = "mem".
-    random_state: int, default=None
+    p : float, default=0.1
+        Target fraction of incomplete samples.
+    mechanism : {'mem', 'mcar', 'mnar', 'pm'}, default='mem'
+        Missingness mechanism: mutually exclusive missing, missing completely
+        at random, missing not at random, or partial missing.
+    weights : array-like, default=None
+        Probabilities associated with each number of missing modalities. If not
+        given, a uniform distribution is used. Only used for ``"mnar"`` or
+        ``"mem"`` mechanisms.
+    random_state : int, default=None
         If int, random_state is the seed used by the random number generator.
-    factor: str, default=None
-        If mechanism is "mnar", "x" groups samples using the first principal component of each standardized modality,
-        and "y" groups them by unique one-dimensional outcome values. One group remains complete, while other groups
-        receive distinct missingness patterns. If None, the existing random MNAR behavior is used.
-    noise_ratio: float, default=0
-        Fraction of samples whose group-assigned missingness pattern is replaced with another group's pattern when
-        using factor-based MNAR. Must be between 0 and 1.
+    factor : {'x', 'y', None}, default=None
+        Grouping factor for ``mechanism="mnar"``. ``"x"`` standardizes each
+        modality, extracts its first principal component, concatenates the
+        components, and groups samples using KMeans. ``"y"`` groups samples by
+        unique values in the one-dimensional outcome passed to :meth:`fit`.
+        Factor-based MNAR selects incomplete samples according to these groups;
+        the factor does not determine which modalities are missing. ``None``
+        retains the existing random MNAR behavior.
+    noise_ratio : float, default=0
+        Finite fraction in [0, 1] of samples to reassign to another group's
+        missingness pattern. The requested number of rows is rounded to an
+        integer. A nonzero value is only supported for factor-based MNAR.
+        Feasible reassignments preserve the p-based number of incomplete
+        samples and can move rows between complete and incomplete patterns.
+        If ``p=0``, no mask is generated and this parameter has no effect.
+
+    Raises
+    ------
+    ValueError
+        If ``mechanism`` is unsupported, ``p`` is outside [0, 1], ``factor`` is
+        unsupported or used with another mechanism, or ``noise_ratio`` is not
+        finite, outside [0, 1], or nonzero without factor-based MNAR.
 
     See Also
     --------
@@ -51,8 +72,9 @@ class Amputer(BaseEstimator, TransformerMixin):
     >>> import pandas as pd
     >>> from imml.ampute import Amputer
     >>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
-    >>> transformer = Amputer(p= 0.2, random_state=42)
-    >>> transformer.fit_transform(Xs)
+    >>> y = np.repeat([0, 1], 10)
+    >>> transformer = Amputer(p=0.2, mechanism="mnar", factor="y", random_state=42)
+    >>> transformed_Xs = transformer.fit_transform(Xs, y=y)
     """
 
     def __init__(self, p: float = 0.1, mechanism: str = "mem", weights: list = None, random_state: int = None,
@@ -93,11 +115,21 @@ class Amputer(BaseEstimator, TransformerMixin):
 
             A list of different modalities.
         y : array-like of shape (n_samples,), default=None
-            Used as the grouping factor when ``factor="y"``.
+            One-dimensional outcome used as the grouping factor when
+            ``factor="y"``. It must be provided in this case and have the same
+            number of samples as ``Xs``. The fitted values are used by
+            :meth:`transform`; for other factor settings, ``y`` is ignored.
 
         Returns
         -------
-        self :  returns an instance of self.
+        self : Amputer
+            Fitted transformer.
+
+        Raises
+        ------
+        ValueError
+            If ``factor="y"`` and ``y`` is missing, not one-dimensional, or
+            has a different number of samples than ``Xs``.
         """
         self.n_mods = len(Xs)
         if self.factor == "y":
@@ -128,6 +160,19 @@ class Amputer(BaseEstimator, TransformerMixin):
         -------
         transformed_Xs : list of array-likes objects, shape (n_samples, n_features), length n_mods
             The amputed multi-modal dataset.
+
+        Raises
+        ------
+        ValueError
+            If the fitted outcome length does not match ``Xs``, or factor-based
+            MNAR cannot satisfy ``p`` and the available missingness patterns.
+            An infeasible noise reassignment also raises this error.
+
+        Notes
+        -----
+        When ``factor="y"``, the outcome values retained by :meth:`fit` define
+        the groups and must correspond to the samples in ``Xs`` in the same
+        order.
         """
         if self.p > 0:
             pandas_format = isinstance(Xs[0], pd.DataFrame)

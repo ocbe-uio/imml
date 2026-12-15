@@ -13,6 +13,7 @@ modalities may be partially observed or entirely missing.
 What you will learn:
 
 - The four amputation (missingness) mechanisms supported by `iMML` (PM, MCAR, MNAR, MEM).
+- How to make MNAR sample selection depend on features or outcomes and add pattern noise.
 - How to generate modality-wise incomplete multi-modal datasets with ``Amputer``.
 - How to visualize missingness patterns across modalities with ``plot_missing_modality``.
 - How missingness mechanisms and rates affect per-modality data availability.
@@ -22,7 +23,7 @@ Missingness mechanisms:
 - Partial missing (PM): some modalities are fully observed for all samples, while others are partially missing at random.
 - Missing completely at random (MCAR): missing modalities occur randomly across samples.
 - Missing not at random (MNAR): certain samples are missing in specific modalities due to factors that influence missingness.
-- Mutually exclusive missing (MEM): incomplete samples have only one observed modality (an extreme case of MNAR).
+- Mutually exclusive missing (MEM): incomplete samples have only one observed modality (an extreme case).
 
 This tutorial is fully reproducible and uses a small synthetic dataset. You can easily
 replace the data-loading section with your own data following the same structure.
@@ -83,6 +84,26 @@ _ = plot_missing_modality(Xs=transformed_Xs)
 ###################################################
 # We can also show how is the distribution of the combinations using ``plot_combinations``.
 _ = plot_combinations(Xs=transformed_Xs)
+
+
+###################################################
+# Step 3b: Make MNAR missingness depend on outcomes
+# ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# Set ``factor="y"`` to group samples by their one-dimensional outcome. One
+# outcome group remains complete, while other groups receive distinct modality
+# missingness patterns. ``noise_ratio`` can reassign rows to another group's
+# pattern; the requested number of incomplete samples remains controlled by p
+# when that reassignment is feasible. To derive groups from features instead,
+# use ``factor="x"``; each modality is standardized, reduced to its first
+# principal component, and the concatenated components are grouped with KMeans.
+
+y = np.repeat([0, 1], n_samples // 2)
+amputer = Amputer(
+    mechanism="mnar", p=0.5, factor="y", noise_ratio=0.2, random_state=random_state
+)
+outcome_Xs = amputer.fit_transform(Xs, y=y)
+_ = plot_missing_modality(Xs=outcome_Xs)
+
 
 ###################################
 # Step 4: Compare amputation mechanisms

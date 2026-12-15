@@ -39,12 +39,22 @@ Updates in this release:
 - |MajorFeature| We have added an AI policy to support the use of AI tools.
 - |MajorFeature| We have added the llms.txt and llms-full.txt files to make the framework readable for AI agents.
 
+:mod:`imml.ampute`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- |Feature| :class:`~imml.ampute.Amputer` now supports value-dependent MNAR
+  grouping with ``factor="x"`` (standardized features reduced by PCA) or
+  ``factor="y"`` (one-dimensional outcomes). The default ``factor=None``
+  preserves the existing random MNAR behavior.
+- |Feature| Added ``noise_ratio`` for factor-based MNAR to reassign a fraction
+  of samples to another group's missingness pattern while preserving the
+  requested incomplete-sample count when feasible.
+
+
 :mod:`imml.impute`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 - |Fix| :class:`~imml.impute.MOFAImputer` and :class:`~imml.impute.DFMFImputer` now fill missing values for
   DataFrames with a non-default index; previously they returned the missing values unfilled.
 - |Fix| :class:`~imml.impute.JNMFImputer` with ``filling=True`` now works with numpy arrays.
-
 
 Version 0.7.0
 -------------

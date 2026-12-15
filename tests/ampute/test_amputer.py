@@ -175,6 +175,154 @@ def test_mnar_noise_ratio_preserves_missing_rate_and_is_reproducible():
     assert (baseline_mask != noisy_mask).any(axis=1).sum() == 32
 
 
+def test_mnar_noise_ratio_one_reassigns_all_rows_when_feasible():
+    rng = np.random.default_rng(42)
+    Xs = [rng.normal(size=(80, 3)) for _ in range(4)]
+    y = np.repeat(["a", "b", "c", "d"], 20)
+    baseline = Amputer(p=0.5, mechanism="mnar", factor="y", random_state=42).fit_transform(Xs, y=y)
+    noisy = Amputer(
+        p=0.5, mechanism="mnar", factor="y", noise_ratio=1, random_state=42
+    ).fit_transform(Xs, y=y)
+    baseline_mask = np.column_stack([~np.isnan(X).all(axis=1) for X in baseline])
+    noisy_mask = np.column_stack([~np.isnan(X).all(axis=1) for X in noisy])
+
+    assert (baseline_mask != noisy_mask).any(axis=1).sum() == len(y)
+    assert (~noisy_mask.all(axis=1)).sum() == 40
+
+
+def test_mnar_noise_ratio_infeasible_exact_p_raises():
+    Xs = [np.ones((9, 2)) for _ in range(3)]
+    y = np.repeat([0, 1, 2], 3)
+    with pytest.raises(ValueError, match="infeasible"):
+        Amputer(
+            p=1 / 3, mechanism="mnar", factor="y", noise_ratio=0.1, random_state=42
+        ).fit_transform(Xs, y=y)
+
+
+def test_mnar_factor_does_not_mutate_inputs():
+    rng = np.random.default_rng(42)
+    Xs = [rng.normal(size=(40, 3)) for _ in range(3)]
+    original_Xs = [X.copy() for X in Xs]
+    y = np.repeat(["a", "b", "c", "d"], 10)
+    original_y = y.copy()
+
+    Amputer(
+        p=0.4, mechanism="mnar", factor="y", noise_ratio=0.2, random_state=42
+    ).fit_transform(Xs, y=y)
+
+    assert all(np.array_equal(X, original) for X, original in zip(Xs, original_Xs))
+    assert np.array_equal(y, original_y)
+
+
+def test_mnar_noise_ratio_requires_nonzero_missingness():
+    Xs = [np.ones((20, 2)) for _ in range(3)]
+    y = np.repeat([0, 1], 10)
+    with pytest.raises(ValueError, match="infeasible"):
+        Amputer(
+            p=0, mechanism="mnar", factor="y", noise_ratio=0.5, random_state=42
+        ).fit_transform(Xs, y=y)
+
+
+def test_mnar_factor_x_rejects_insufficient_samples():
+    amputer = Amputer(mechanism="mnar", factor="x").fit([np.ones((1, 2))])
+    with pytest.raises(ValueError, match="at least two samples"):
+        amputer._factor_groups([np.ones((1, 2))])
+
+
+def test_mnar_factor_x_rejects_missingness_rate_without_two_groups():
+    Xs = [np.arange(12, dtype=float).reshape(6, 2)]
+    amputer = Amputer(p=0, mechanism="mnar", factor="x").fit(Xs)
+    with pytest.raises(ValueError, match="cannot form enough groups"):
+        amputer._factor_groups(Xs)
+
+
+def test_mnar_factor_group_validation_errors():
+    Xs = [np.ones((8, 2)) for _ in range(2)]
+
+    y_mismatch = Amputer(mechanism="mnar", factor="y").fit(Xs, y=np.arange(8))
+    with pytest.raises(ValueError, match="same number of samples"):
+        y_mismatch._factor_groups([np.ones((7, 2)) for _ in range(2)])
+
+    y_single_group = Amputer(p=0.5, mechanism="mnar", factor="y").fit(Xs, y=np.zeros(8))
+    with pytest.raises(ValueError, match="at least two groups"):
+        y_single_group._factor_mnar_mask(pd.Index(range(8)), Xs)
+
+    y_too_many_groups = Amputer(p=0.5, mechanism="mnar", factor="y").fit(Xs, y=np.arange(8))
+    with pytest.raises(ValueError, match="too small"):
+        y_too_many_groups._factor_mnar_mask(pd.Index(range(8)), Xs)
+
+
+def test_mnar_factor_mask_rejects_unachievable_complete_group_and_pattern_count():
+    Xs = [np.ones((12, 2)) for _ in range(2)]
+    y_no_complete_group = Amputer(p=2 / 3, mechanism="mnar", factor="y").fit(
+        Xs, y=np.repeat([0, 1], 6)
+    )
+    with pytest.raises(ValueError, match="keeping one factor group complete"):
+        y_no_complete_group._factor_mnar_mask(pd.Index(range(12)), Xs)
+
+    y_too_many_patterns = Amputer(p=0.75, mechanism="mnar", factor="y").fit(
+        Xs, y=np.repeat([0, 1, 2, 3], 3)
+    )
+    with pytest.raises(ValueError, match="more groups than distinct"):
+        y_too_many_patterns._factor_mnar_mask(pd.Index(range(12)), Xs)
+
+
+@pytest.mark.parametrize(
+    "weights",
+    [[], [np.nan], [-1], [0.2], [0.2, 0.2]],
+)
+def test_mnar_factor_rejects_invalid_weights(weights):
+    Xs = [np.ones((8, 2)) for _ in range(2)]
+    amputer = Amputer(mechanism="mnar", factor="y", weights=weights).fit(
+        Xs, y=np.repeat([0, 1], 4)
+    )
+    with pytest.raises(ValueError, match="Invalid weights"):
+        amputer._mnar_pattern_distribution()
+
+
+def test_mnar_factor_normalizes_valid_weights_and_supports_one_modality():
+    Xs = [np.arange(16, dtype=float).reshape(8, 2)]
+    amputer = Amputer(p=0.5, mechanism="mnar", factor="y").fit(
+        Xs, y=np.repeat([0, 1], 4)
+    )
+    missing_counts, probabilities = amputer._mnar_pattern_distribution()
+    mask = amputer._factor_mnar_mask(pd.Index(range(8)), Xs)
+
+    assert np.array_equal(missing_counts, [1])
+    assert np.array_equal(probabilities, [1])
+    assert (~mask.to_numpy(dtype=bool).all(axis=1)).sum() == 4
+
+
+def test_factor_mnar_mask_rejects_all_incomplete_and_noise_without_alternatives():
+    Xs = [np.ones((8, 2)) for _ in range(2)]
+    y = np.repeat([0, 1], 4)
+    all_incomplete = Amputer(p=1, mechanism="mnar", factor="y").fit(Xs, y=y)
+    with pytest.raises(ValueError, match="at least one complete"):
+        all_incomplete._factor_mnar_mask(pd.Index(range(8)), Xs)
+
+    noisy = Amputer(p=0.5, mechanism="mnar", factor="y", noise_ratio=0.5).fit(Xs, y=y)
+    with pytest.raises(ValueError, match="fewer than two mask patterns"):
+        noisy._add_mnar_noise(pd.DataFrame(np.ones((8, 2)), dtype=bool))
+
+
+def test_factor_mnar_pattern_sampler_rejects_insufficient_patterns():
+    Xs = [np.ones((8, 2)) for _ in range(2)]
+    amputer = Amputer(mechanism="mnar", factor="y", weights=[1]).fit(
+        Xs, y=np.repeat([0, 1], 4)
+    )
+    with pytest.raises(ValueError, match="enough distinct missingness patterns"):
+        amputer._sample_mnar_patterns(3)
+
+
+def test_mem_accepts_explicit_modality_weights():
+    Xs = [np.ones((20, 2)) for _ in range(2)]
+    transformed_Xs = Amputer(
+        p=0.4, mechanism="mem", weights=[0.5, 0.5], random_state=42
+    ).fit_transform(Xs)
+
+    assert get_pct_incom_samples(transformed_Xs) == 40
+
+
 def test_invalid_noise_ratio():
     for noise_ratio in [-0.1, 1.1, np.nan, np.inf]:
         with pytest.raises(ValueError):
