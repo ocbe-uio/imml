@@ -79,6 +79,60 @@ jobs:
         with:
           packages-dir: dist/
 
+      - name: Wait for package to appear on PyPI
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+
+          url = f"https://pypi.org/pypi/imml/{os.environ['VERSION']}/json"
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen(url, timeout=10):
+                      print(f"Found imml {os.environ['VERSION']} on PyPI")
+                      break
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+              except urllib.error.URLError:
+                  pass
+              if attempt == 29:
+                  raise SystemExit(f"imml {os.environ['VERSION']} did not appear on PyPI")
+              time.sleep(10)
+          PY
+
+      - name: Install published package and run smoke test
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python -m venv "${RUNNER_TEMP}/pypi-smoke"
+          "${RUNNER_TEMP}/pypi-smoke/bin/python" -m pip install --no-cache-dir "imml==${VERSION}"
+          cd "${RUNNER_TEMP}"
+          "${RUNNER_TEMP}/pypi-smoke/bin/python" - <<'PY'
+          import os
+          import imml
+          from imml.ampute import Amputer
+          from imml.cluster import NEMO
+          from imml.decomposition import MOFA
+
+          expected = os.environ["VERSION"]
+          assert imml.__version__ == expected, (
+              f"Expected imml {expected}, got {imml.__version__}"
+          )
+          import numpy as np
+          Xs = [np.random.random((10,5)) for i in range(3)]
+          transformed_Xs = MOFA().fit_transform(Xs)
+          labels = NEMO().fit_predict(Xs)
+          transformed_Xs = Amputer(p=0.8).fit_transform(Xs)
+          print(f"Installed imml {imml.__version__} from PyPI; smoke test passed")
+          PY
+
       - name: Create and push version tag
         if: steps.version.outputs.publish == 'true'
         env:
