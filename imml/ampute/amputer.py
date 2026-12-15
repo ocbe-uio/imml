@@ -52,7 +52,8 @@ class Amputer(BaseEstimator, TransformerMixin):
         integer. A nonzero value is only supported for factor-based MNAR.
         Feasible reassignments preserve the p-based number of incomplete
         samples and can move rows between complete and incomplete patterns.
-        If ``p=0``, no mask is generated and this parameter has no effect.
+        If ``p=0`` and the rounded number of requested noisy rows is positive,
+        reassignment is infeasible and raises ``ValueError``.
 
     Raises
     ------
@@ -174,6 +175,10 @@ class Amputer(BaseEstimator, TransformerMixin):
         the groups and must correspond to the samples in ``Xs`` in the same
         order.
         """
+        n_samples = len(Xs[0])
+        if self.p == 0 and int(round(self.noise_ratio * n_samples)) > 0:
+            raise ValueError("noise_ratio is infeasible when p=0.")
+
         if self.p > 0:
             pandas_format = isinstance(Xs[0], pd.DataFrame)
             if pandas_format:
