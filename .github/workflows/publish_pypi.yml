@@ -118,12 +118,18 @@ jobs:
           import os
           import imml
           from imml.ampute import Amputer
+          from imml.cluster import NEMO
+          from imml.decomposition import MOFA
 
           expected = os.environ["VERSION"]
           assert imml.__version__ == expected, (
               f"Expected imml {expected}, got {imml.__version__}"
           )
-          Amputer(p=0.8)
+          import numpy as np
+          Xs = [np.random.random((10,5)) for i in range(3)]
+          transformed_Xs = MOFA().fit_transform(Xs)
+          labels = NEMO().fit_predict(Xs)
+          transformed_Xs = Amputer(p=0.8).fit_transform(Xs)
           print(f"Installed imml {imml.__version__} from PyPI; smoke test passed")
           PY
 
