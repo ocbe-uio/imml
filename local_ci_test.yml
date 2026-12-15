@@ -67,7 +67,7 @@ jobs:
         PY
     - name: Test base
       run: |
-        uv run pytest -n 4 --cov=imml \
+        uv run pytest -n 4 --dist=loadfile --cov=imml \
                --cov-report=term \
                --cov-report=html:reports/htmlcov-base \
                --cov-report=xml:reports/coverage-base.xml
@@ -114,14 +114,14 @@ jobs:
     - name: Test r
       run: |
         uv pip install ".[r]" $PIP_BREAK_FLAG
-        uv run pytest -n 4 --cov=imml \
+        uv run pytest -n 4 --dist=loadfile --cov=imml \
                --cov-report=html:reports/htmlcov-r \
                --cov-report=xml:reports/coverage-r.xml
     - name: Test octave
       if: runner.os != 'Windows'
       run: |
         uv pip install ".[octave]" $PIP_BREAK_FLAG
-        uv run pytest -n 4 --cov=imml \
+        uv run pytest -n 4 --dist=loadfile --cov=imml \
                --cov-report=term \
                --cov-report=html:reports/htmlcov-octave \
                --cov-report=xml:reports/coverage-octave.xml
@@ -129,7 +129,7 @@ jobs:
       if: runner.os != 'Windows'
       run: |
         uv pip install ".[deep]" $PIP_BREAK_FLAG
-        uv run pytest -n 4 --cov=imml \
+        uv run pytest -n 4 --dist=loadfile --cov=imml \
                --cov-report=term \
                --cov-report=html:reports/htmlcov-deep \
                --cov-report=xml:reports/coverage-deep.xml
