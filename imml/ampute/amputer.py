@@ -36,6 +36,9 @@ class Amputer(BaseEstimator, TransformerMixin):
         If mechanism is "mnar", "x" groups samples using the first principal component of each standardized modality,
         and "y" groups them by unique one-dimensional outcome values. One group remains complete, while other groups
         receive distinct missingness patterns. If None, the existing random MNAR behavior is used.
+    noise_ratio: float, default=0
+        Fraction of samples whose group-assigned missingness pattern is replaced with another group's pattern when
+        using factor-based MNAR. Must be between 0 and 1.
 
     See Also
     --------
@@ -53,7 +56,7 @@ class Amputer(BaseEstimator, TransformerMixin):
     """
 
     def __init__(self, p: float = 0.1, mechanism: str = "mem", weights: list = None, random_state: int = None,
-                 factor: str = None):
+                 factor: str = None, noise_ratio: float = 0):
 
         mechanisms_options = ["mem", "mcar", "mnar", "pm"]
         if mechanism not in mechanisms_options:
@@ -64,12 +67,17 @@ class Amputer(BaseEstimator, TransformerMixin):
             raise ValueError("Invalid factor. Expected one of: 'x', 'y', or None.")
         if factor is not None and mechanism != "mnar":
             raise ValueError("The factor parameter is only supported when mechanism='mnar'.")
+        if not np.isfinite(noise_ratio) or noise_ratio < 0 or noise_ratio > 1:
+            raise ValueError("Invalid noise_ratio. Expected a finite value between 0 and 1.")
+        if noise_ratio > 0 and (mechanism != "mnar" or factor is None):
+            raise ValueError("noise_ratio is only supported with factor-based MNAR.")
 
         self.mechanism = mechanism
         self.p = p
         self.weights = weights
         self.random_state = random_state
         self.factor = factor
+        self.noise_ratio = noise_ratio
         self.rng = np.random.default_rng(self.random_state)
 
 
@@ -331,6 +339,53 @@ class Amputer(BaseEstimator, TransformerMixin):
         for group, pattern in zip(incomplete_groups, patterns):
             group_selected = [position for position in selected_positions if groups[position] == group]
             mask.iloc[group_selected] = pattern.astype(int)
+
+        return self._add_mnar_noise(mask)
+
+
+    def _add_mnar_noise(self, mask):
+        n_noisy_samples = int(round(self.noise_ratio * len(mask)))
+        if n_noisy_samples == 0:
+            return mask
+
+        pattern_positions = {}
+        for position, pattern in enumerate(mask.to_numpy(dtype=bool)):
+            pattern_positions.setdefault(tuple(pattern), []).append(position)
+        patterns = list(pattern_positions)
+        if len(patterns) < 2:
+            raise ValueError("noise_ratio cannot be applied when fewer than two mask patterns are available.")
+
+        self.rng.shuffle(patterns)
+        pattern_counts = {pattern: 0 for pattern in patterns}
+        max_pattern_count = n_noisy_samples // 2
+        for _ in range(n_noisy_samples):
+            available_patterns = [
+                pattern for pattern in patterns
+                if pattern_counts[pattern] < len(pattern_positions[pattern])
+                and pattern_counts[pattern] < max_pattern_count
+            ]
+            if not available_patterns:
+                raise ValueError("noise_ratio is infeasible while preserving the requested p.")
+            min_pattern_count = min(pattern_counts[pattern] for pattern in available_patterns)
+            least_used_patterns = [
+                pattern for pattern in available_patterns if pattern_counts[pattern] == min_pattern_count
+            ]
+            selected_pattern = self.rng.choice(len(least_used_patterns))
+            pattern_counts[least_used_patterns[selected_pattern]] += 1
+
+        ordered_patterns = sorted(patterns, key=lambda pattern: -pattern_counts[pattern])
+        selected_positions = []
+        source_patterns = []
+        for pattern in ordered_patterns:
+            count = pattern_counts[pattern]
+            if count:
+                selected_positions.extend(self.rng.choice(pattern_positions[pattern], size=count, replace=False))
+                source_patterns.extend([pattern] * count)
+
+        rotation = max(pattern_counts.values())
+        target_patterns = source_patterns[rotation:] + source_patterns[:rotation]
+        for position, pattern in zip(selected_positions, target_patterns):
+            mask.iloc[position] = np.asarray(pattern, dtype=int)
 
         return mask
 

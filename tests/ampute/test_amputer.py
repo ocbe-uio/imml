@@ -147,6 +147,42 @@ def test_mnar_factor_x_preserves_pandas_format():
     assert all(X.index.equals(original.index) for X, original in zip(transformed_Xs, Xs))
 
 
+def test_mnar_noise_ratio_preserves_missing_rate_and_is_reproducible():
+    rng = np.random.default_rng(42)
+    Xs = [rng.normal(size=(80, 3)) for _ in range(3)]
+    y = np.repeat(["a", "b", "c", "d"], 20)
+    baseline = Amputer(p=0.4, mechanism="mnar", factor="y", random_state=42).fit_transform(Xs, y=y)
+    no_noise = Amputer(
+        p=0.4, mechanism="mnar", factor="y", noise_ratio=0, random_state=42
+    ).fit_transform(Xs, y=y)
+    noisy = Amputer(
+        p=0.4, mechanism="mnar", factor="y", noise_ratio=0.4, random_state=42
+    ).fit_transform(Xs, y=y)
+    repeated = Amputer(
+        p=0.4, mechanism="mnar", factor="y", noise_ratio=0.4, random_state=42
+    ).fit_transform(Xs, y=y)
+
+    baseline_mask = np.column_stack([~np.isnan(X).all(axis=1) for X in baseline])
+    no_noise_mask = np.column_stack([~np.isnan(X).all(axis=1) for X in no_noise])
+    noisy_mask = np.column_stack([~np.isnan(X).all(axis=1) for X in noisy])
+    repeated_mask = np.column_stack([~np.isnan(X).all(axis=1) for X in repeated])
+
+    assert np.array_equal(baseline_mask, no_noise_mask)
+    assert np.array_equal(noisy_mask, repeated_mask)
+    assert (~noisy_mask.all(axis=1)).sum() == 32
+    assert np.any(baseline_mask.all(axis=1) & ~noisy_mask.all(axis=1))
+    assert np.any(~baseline_mask.all(axis=1) & noisy_mask.all(axis=1))
+    assert (baseline_mask != noisy_mask).any(axis=1).sum() == 32
+
+
+def test_invalid_noise_ratio():
+    for noise_ratio in [-0.1, 1.1, np.nan, np.inf]:
+        with pytest.raises(ValueError):
+            Amputer(noise_ratio=noise_ratio)
+    with pytest.raises(ValueError, match="factor-based MNAR"):
+        Amputer(mechanism="mnar", noise_ratio=0.1)
+
+
 def test_mnar_factor_y_requires_one_dimensional_y():
     Xs = [np.ones((8, 2)) for _ in range(2)]
     with pytest.raises(ValueError, match="one-dimensional"):
