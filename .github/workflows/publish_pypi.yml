@@ -1,0 +1,90 @@
+name: Publish to PyPI
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "imml/__init__.py"
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Read version and check tag
+        id: version
+        run: |
+          python - <<'PY'
+          import ast
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          source = ast.parse(Path("imml/__init__.py").read_text())
+          version = next(
+              node.value.value
+              for node in source.body
+              if isinstance(node, ast.Assign)
+              and any(
+                  isinstance(target, ast.Name) and target.id == "__version__"
+                  for target in node.targets
+              )
+              and isinstance(node.value, ast.Constant)
+              and isinstance(node.value.value, str)
+          )
+          if not re.fullmatch(
+              r"\d+\.\d+\.\d+(?:(?:a|b|rc)\d+|\.post\d+|\.dev\d+)?",
+              version,
+          ):
+              raise SystemExit(f"Unsupported package version: {version!r}")
+
+          tag_exists = (
+              subprocess.run(
+                  ["git", "show-ref", "--verify", "--quiet", f"refs/tags/v{version}"]
+              ).returncode
+              == 0
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"version={version}\n")
+              output.write(f"publish={'false' if tag_exists else 'true'}\n")
+          PY
+
+      - name: Build distributions
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Publish package to PyPI
+        if: steps.version.outputs.publish == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+
+      - name: Create and push version tag
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "v${VERSION}" "${GITHUB_SHA}"
+          git push origin "v${VERSION}"
