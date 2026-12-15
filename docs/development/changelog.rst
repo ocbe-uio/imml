@@ -38,6 +38,7 @@ Updates in this release:
 
 - |MajorFeature| We have added an AI policy to support the use of AI tools.
 - |MajorFeature| We have added the llms.txt and llms-full.txt files to make the framework readable for AI agents.
+- |MajorFeature| Python 3.15 support.
 
 :mod:`imml.ampute`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -137,7 +137,7 @@ To test the package, install the testing dependencies using:
 
     pip install imml[tests]
 
-This will install pytest and pytest-cov.
+This will install pytest-xdist and pytest-cov.
 
 Documenting
 ------------

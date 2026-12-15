@@ -53,7 +53,7 @@ Changelog = "https://imml.readthedocs.io/stable/development/changelog.html"
 
 [project.optional-dependencies]
 octave = [
-    "ipython>=8.20.0,<9.0.0",
+    "ipython>=8.20.0",
     "oct2py>=5.8.0",
 ]
 r = [
@@ -74,15 +74,15 @@ docs = [
     "lightning>=2.2",
     "transformers>=4.51.3",
 #    tutorials
-    "ipython>=8.20.0,<9.0.0",
+    "ipython>=8.20.0",
     "datasets==3.6.0",
 #    docs
-    "sphinx>=7.0.0,<9.0.0",
+    "sphinx>=7.0.0",
     "sphinx-gallery>=0.17.1",
     "sphinx_rtd_theme>=1.0.0",
 ]
 tests = [
-    "pytest>=7.1.2",
+    "pytest-xdist>=3.6.0",
     "pytest-cov>=2.9.0",
 ]
 
