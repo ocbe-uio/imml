@@ -807,7 +807,7 @@ ax = ax.legend(handles=[mpatches.Patch(color=color, label=modality) for modality
                loc="lower right")
 ```
 
-![select and extract features](../assets/sphx_glr_select_and_extract_features_001.png)
+![select and extract features](/docs7/assets/sphx_glr_select_and_extract_features_001.png)
 
 The top features include attributes from both modalities, but the genes
 seem to be more important overall.
@@ -823,7 +823,7 @@ selected_features.to_frame()
 ax = selected_features.plot(kind= "bar", color= list(palette.values()), ylabel= "Modality Importance (%)", rot=0)
 ```
 
-![select and extract features](../assets/sphx_glr_select_and_extract_features_002.png)
+![select and extract features](/docs7/assets/sphx_glr_select_and_extract_features_002.png)
 
 Yes, in fact the genes are the most important modality in this example.
 
@@ -952,7 +952,7 @@ ax.legend(handles=[mpatches.Patch(color=color, label=modality) for modality, col
 ax.bar_label(ax.containers[0], labels=selected_features["Feature"], padding = 3)
 ```
 
-![select and extract features](../assets/sphx_glr_select_and_extract_features_003.png)
+![select and extract features](/docs7/assets/sphx_glr_select_and_extract_features_003.png)
 
 ``` none
 [Text(3, 0, 'BACT'), Text(3, 0, 'cHMGCoAS'), Text(3, 0, 'C22.6n.3'), Text(3, 0, 'C22.5n.3'), Text(3, 0, 'L.FABP'), Text(3, 0, 'GK'), Text(3, 0, 'C18.1n.9'), Text(3, 0, 'i.FABP'), Text(3, 0, 'CIDEA'), Text(3, 0, 'SIAT4c')]
@@ -1115,7 +1115,7 @@ sem_wide  = stats.pivot(index="Missing rate (%)", columns="Method", values="sem"
 ax = mean_wide.plot(yerr=sem_wide, marker="o", capsize=3, ylabel="Accuracy")
 ```
 
-![select and extract features](../assets/sphx_glr_select_and_extract_features_004.png)
+![select and extract features](/docs7/assets/sphx_glr_select_and_extract_features_004.png)
 
 ## Summary of results
 

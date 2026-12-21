@@ -229,7 +229,7 @@ for i, (i_row, row) in enumerate(test_df.sample(n=nrows*ncols, random_state=rand
         ax.annotate("X", xy=(0.5, -0.08), xycoords='axes fraction', ha='center', va='top', color="red", fontsize=30)
 ```
 
-![Pred:cat; Real:dog, Pred:dog; Real:dog, Pred:dog; Real:dog, Pred:cat; Real:cat, Pred:cat; Real:dog, Pred:dog; Real:dog](../assets/sphx_glr_classify_incomplete_vision_language_001.png)
+![Pred:cat; Real:dog, Pred:dog; Real:dog, Pred:dog; Real:dog, Pred:cat; Real:cat, Pred:cat; Real:dog, Pred:dog; Real:dog](/docs7/assets/sphx_glr_classify_incomplete_vision_language_001.png)
 
 ``` none
 Predicting: |          | 0/? [00:00<?, ?it/s]    Predicting:   0%|          | 0/1 [00:00<?, ?it/s]    Predicting DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s]    Predicting DataLoader 0: 100%|██████████| 1/1 [00:02<00:00,  0.36it/s]    Predicting DataLoader 0: 100%|██████████| 1/1 [00:02<00:00,  0.36it/s]
@@ -240,7 +240,7 @@ _ = ConfusionMatrixDisplay.from_predictions(y_true=y_test, y_pred=preds,
                                             display_labels=le.classes_)
 ```
 
-![classify incomplete vision language](../assets/sphx_glr_classify_incomplete_vision_language_002.png)
+![classify incomplete vision language](/docs7/assets/sphx_glr_classify_incomplete_vision_language_002.png)
 
 ## Step 7: Cross-validation
 

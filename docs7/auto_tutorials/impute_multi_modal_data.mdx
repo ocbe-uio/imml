@@ -108,7 +108,7 @@ pipeline = make_pipeline(
 )
 ```
 
-![impute multi modal data](../assets/sphx_glr_impute_multi_modal_data_001.png)
+![impute multi modal data](/docs7/assets/sphx_glr_impute_multi_modal_data_001.png)
 
 Observe how all modalities are now filled:
 
@@ -117,7 +117,7 @@ imputed_Xs = pipeline.fit_transform(amputed_Xs)
 _ = plot_missing_modality(Xs=imputed_Xs, sort=False)
 ```
 
-![impute multi modal data](../assets/sphx_glr_impute_multi_modal_data_002.png)
+![impute multi modal data](/docs7/assets/sphx_glr_impute_multi_modal_data_002.png)
 
 ## Step 4: Benchmark imputation accuracy
 
@@ -255,7 +255,7 @@ sem_wide  = stats.pivot(index="Missing rate (%)", columns="Method", values="sem"
 ax = mean_wide.plot(yerr=sem_wide, marker="o", capsize=3, ylabel="Mean Absolute Error")
 ```
 
-![impute multi modal data](../assets/sphx_glr_impute_multi_modal_data_003.png)
+![impute multi modal data](/docs7/assets/sphx_glr_impute_multi_modal_data_003.png)
 
 ## Summary of results
 

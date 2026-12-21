@@ -105,7 +105,7 @@ print("Adjusted Mutual Information Score:", adjusted_mutual_info_score(labels_tr
 pd.Series(labels).value_counts()
 ```
 
-![cluster incomplete mmd](../assets/sphx_glr_cluster_incomplete_mmd_001.png)
+![cluster incomplete mmd](/docs7/assets/sphx_glr_cluster_incomplete_mmd_001.png)
 
 ``` none
 Adjusted Mutual Information Score: 0.2880592167134709
@@ -141,7 +141,7 @@ is a sample; each column is a modality.
 _ = plot_missing_modality(Xs=amputed_Xs, sort=False)
 ```
 
-![cluster incomplete mmd](../assets/sphx_glr_cluster_incomplete_mmd_002.png)
+![cluster incomplete mmd](/docs7/assets/sphx_glr_cluster_incomplete_mmd_002.png)
 
 ## Step 5: Clustering with missing data
 
@@ -160,7 +160,7 @@ print("Adjusted Mutual Information Score:", adjusted_mutual_info_score(labels_tr
 pd.Series(labels).value_counts()
 ```
 
-![cluster incomplete mmd](../assets/sphx_glr_cluster_incomplete_mmd_003.png)
+![cluster incomplete mmd](/docs7/assets/sphx_glr_cluster_incomplete_mmd_003.png)
 
 ``` none
 Adjusted Mutual Information Score: 0.35387296796329204
@@ -286,7 +286,7 @@ sem_wide  = stats.pivot(index="Incomplete samples (%)", columns="Method", values
 ax = mean_wide.plot(yerr=sem_wide, marker="o", capsize=3, ylabel="Adjusted mutual information")
 ```
 
-![cluster incomplete mmd](../assets/sphx_glr_cluster_incomplete_mmd_004.png)
+![cluster incomplete mmd](/docs7/assets/sphx_glr_cluster_incomplete_mmd_004.png)
 
 The adjusted mutual information (AMI) indicates how well the clustering
 aligns with the ground truth. AMI is 1 when partitions are identical;

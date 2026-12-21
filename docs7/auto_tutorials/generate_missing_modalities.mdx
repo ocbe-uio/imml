@@ -104,7 +104,7 @@ is a modality.
 _ = plot_missing_modality(Xs=transformed_Xs)
 ```
 
-![generate missing modalities](../assets/sphx_glr_generate_missing_modalities_001.png)
+![generate missing modalities](/docs7/assets/sphx_glr_generate_missing_modalities_001.png)
 
 We can also show how is the distribution of the combinations using
 `plot_combinations`.
@@ -113,7 +113,7 @@ We can also show how is the distribution of the combinations using
 _ = plot_combinations(Xs=transformed_Xs)
 ```
 
-![generate missing modalities](../assets/sphx_glr_generate_missing_modalities_002.png)
+![generate missing modalities](/docs7/assets/sphx_glr_generate_missing_modalities_002.png)
 
 ## Step 3b: Make MNAR missingness depend on outcomes
 
@@ -135,7 +135,7 @@ outcome_Xs = amputer.fit_transform(Xs, y=y)
 _ = plot_missing_modality(Xs=outcome_Xs)
 ```
 
-![generate missing modalities](../assets/sphx_glr_generate_missing_modalities_003.png)
+![generate missing modalities](/docs7/assets/sphx_glr_generate_missing_modalities_003.png)
 
 ## Step 4: Compare amputation mechanisms
 
@@ -163,7 +163,7 @@ for idx, (mechanism, title) in enumerate(mechanism_dict.items()):
 plt.tight_layout()
 ```
 
-![Mutually exclusive missing, Partial missing, Missing completely at random, Missing not at random](../assets/sphx_glr_generate_missing_modalities_004.png)
+![Mutually exclusive missing, Partial missing, Missing completely at random, Missing not at random](/docs7/assets/sphx_glr_generate_missing_modalities_004.png)
 
 As shown in the table below, all cases have the same numbers of complete
 and incomplete samples overall. However, the number of observed samples
