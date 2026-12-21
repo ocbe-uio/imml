@@ -5,50 +5,422 @@ description: "iMML Explore"
 
 ## Get summary
 
-**API:** `imml.explore.get_summary`
+**Import:** `from imml.explore import get_summary`
 
-## Get number of modalities
+**Signature:** `get_summary(Xs: list, mod_names: list=None, one_row: bool=False, compute_pct: bool=True, return_df: bool=False) -> Union[dict, pd.DataFrame]`
 
-**API:** `imml.explore.get_n_mods`
+Get a summary of an incomplete multi-modal dataset.
 
-## Get number of samples by modalities
+#### Parameters
 
-**API:** `imml.explore.get_n_samples_by_mod`
+**`Xs`** (list of array-likes objects)
 
-## Get complete samples
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
 
-**API:** `imml.explore.get_com_samples`
+A list of different modalities.
 
-## Get incomplete samples
+**`mod_names`** (list, default=None)
 
-**API:** `imml.explore.get_incom_samples`
+Name of each modality. By default, it will be set to the modality index. Only applicable when one_row is False.
 
-## Get samples
+**`one_row`** (bool, default=False)
 
-**API:** `imml.explore.get_samples`
+If True, return a one-row summary of the dataset. If False, each row will correspond to a modality.
 
-## Get samples by modality
+**`compute_pct`** (bool, default=True)
 
-**API:** `imml.explore.get_samples_by_mod`
+If True, compute percent of each value.
 
-## Get missing samples by modality
+**`return_df`** (bool, default=False)
 
-**API:** `imml.explore.get_missing_samples_by_mod`
+If True, it will return a pd.DataFrame. It returns a dict otherwise.
 
-## Get number of complete samples
+#### Returns
 
-**API:** `imml.explore.get_n_com_samples`
+**`summary`** (dict or pd.DataFrame)
 
-## Get number of incomplete samples
+Summary of a multi-modal dataset.
 
-**API:** `imml.explore.get_n_incom_samples`
+#### See Also
 
-## Get percentage of complete samples
+- `imml.visualize.plot_summary``
 
-**API:** `imml.explore.get_pct_com_samples`
+#### Example
 
-## Get percentage of incomplete samples
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_summary
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> get_summary(Xs = Xs)
+```
 
-**API:** `imml.explore.get_pct_incom_samples`
+**Import:** `from imml.explore import get_n_mods`
 
-For complete generated method signatures, parameters, and return values, see the [full API documentation on Read the Docs](https://imml.readthedocs.io/stable/main/modules/explore.html).
+**Signature:** `get_n_mods(Xs: list) -> int`
+
+Get the number of modalities of a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`n_mods`** (int)
+
+Number of modalities.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_n_mods
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> get_n_mods(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_n_samples_by_mod`
+
+**Signature:** `get_n_samples_by_mod(Xs: list) -> int`
+
+Get the number of samples in each modality.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`n_samples_by_mod`** (pd.Series)
+
+Number of samples in each modality.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_n_samples_by_mod
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_n_samples_by_mod(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_com_samples`
+
+**Signature:** `get_com_samples(Xs: list) -> pd.Index`
+
+Get name (index) of complete samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`samples`** (pd.Index)
+
+Sample names with full data.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_com_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_com_samples(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_incom_samples`
+
+**Signature:** `get_incom_samples(Xs: list) -> pd.Index`
+
+Get name (index) of incomplete samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`samples`** (pd.Index)
+
+Sample names with incomplete data.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_incom_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_incom_samples(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_samples`
+
+**Signature:** `get_samples(Xs: list) -> pd.Index`
+
+Get name (index) of samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`samples`** (pd.Index (n_samples,))
+
+Sample names.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_samples(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_samples_by_mod`
+
+**Signature:** `get_samples_by_mod(Xs: list, return_as_list: bool=True) -> Union[list, dict]`
+
+Get the samples for each modality in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`return_as_list`** (bool, default=True)
+
+If True, the function will return a list; a dict otherwise.
+
+#### Returns
+
+**`samples`** (list or dict of pd.Index)
+
+If list, each element in the list is the sample names for each modality. If dict, keys are the modalities and the values are the sample names.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_samples_by_mod
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_samples_by_mod(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_missing_samples_by_mod`
+
+**Signature:** `get_missing_samples_by_mod(Xs: list, return_as_list: bool=True) -> Union[list, dict]`
+
+Get the samples not present in each modality in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`return_as_list`** (bool, default=True)
+
+If list, each element in the list is the sample names for each modality. If dict, keys are the modalities and the values are the sample names.
+
+#### Returns
+
+**`samples`** (dict of pd.Index or list of pd.Index.)
+
+Dictionary or list of missing samples for each modality.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_missing_samples_by_mod
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_missing_samples_by_mod(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_n_com_samples`
+
+**Signature:** `get_n_com_samples(Xs: list) -> int`
+
+Get the number of complete samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`n_samples`** (int)
+
+number of complete samples.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_n_com_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_n_com_samples(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_n_incom_samples`
+
+**Signature:** `get_n_incom_samples(Xs: list) -> int`
+
+Get the number of incomplete samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`n_samples`** (int)
+
+number of incomplete samples.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_n_incom_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_n_incom_samples(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_pct_com_samples`
+
+**Signature:** `get_pct_com_samples(Xs: list) -> float`
+
+Get the percentage of complete samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`percentage_samples`** (float)
+
+percentage of complete samples.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_pct_com_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_pct_com_samples(Xs = Xs)
+```
+
+**Import:** `from imml.explore import get_pct_incom_samples`
+
+**Signature:** `get_pct_incom_samples(Xs: list) -> float`
+
+Get the percentage of incomplete samples in a multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`percentage_samples`** (float)
+
+percentage of incomplete samples.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.explore import get_pct_incom_samples
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> Xs = Amputer(p=0.2, mechanism="mcar", random_state=42).fit_transform(Xs)
+>>> get_pct_incom_samples(Xs = Xs)
+```

@@ -5,6 +5,152 @@ description: "iMML Feature selection"
 
 ## JNMF Feature Selector
 
-**API:** `imml.feature_selection.JNMFFeatureSelector`
+**Import:** `from imml.feature_selection import JNMFFeatureSelector`
 
-For complete generated method signatures, parameters, and return values, see the [full API documentation on Read the Docs](https://imml.readthedocs.io/stable/main/modules/feature_selection.html).
+**Signature:** `JNMFFeatureSelector(select_by: str='component', f_per_component: int=1, **kwargs)`
+
+Feature selection for multi-modal datasets using the Joint Non-negative Matrix Factorization (JNMF) method. [#jnmfpaper1](#reference-jnmfpaper1) [#jnmfpaper2](#reference-jnmfpaper2) [#jnmfpaper3](#reference-jnmfpaper3) [#jnmfpaper4](#reference-jnmfpaper4) [#jnmfpaper5](#reference-jnmfpaper5) [#jnmfpaper6](#reference-jnmfpaper6) [#jnmfcode1](#reference-jnmfcode1) [#jnmfcode2](#reference-jnmfcode2)
+
+This class extends the functionality of the `JNMF` method to perform feature selection across multiple modalities or blocks of data. The selected features are those with the highest contributions to the derived components from JNMF. This feature selection can be based on either the largest contribution for each component, the maximum overall contribution, or the average contribution across all components.
+
+#### Parameters
+
+**`select_by`** (str, default="component")
+
+Criterion used to select features. Must be one of ["component", "max", "average"]:
+
+- "component": Selects the feature with the largest contribution for each component.
+- "max": Selects the features with the largest overall contribution.
+- "average": Selects the features with the highest average contribution across all components.
+
+**`f_per_component`** (int, default=1)
+
+Number of features to select per component.
+
+- If `select_by="component"`, this controls how many features are selected for each component.
+- If `select_by="max"`, the top `n_components` * `f_per_component` features across all components are selected.
+- If `select_by="average"`, it selects `n_components` * `f_per_component` features with the highest average contribution for each component.
+
+**`kwargs`** (dict)
+
+Arguments passed to the `JNMF` method.
+
+#### Attributes
+
+**`selected_features_`** (list of str of shape (n_components * f_per_component,))
+
+List of selected features.
+
+**`weights_`** (list of float of shape (n_components * f_per_component,))
+
+The importance or contribution scores of the selected features in absolute values. These scores reflect how strongly each feature contributes to the components derived from JNMF.
+
+#### References
+
+<a id="reference-jnmfpaper1"></a>
+
+- **jnmfpaper1:** Tsuyuzaki et al., (2023). nnTensor: An R package for non-negative matrix/tensor decomposition. Journal of Open Source Software, 8(84), 5015, https://doi.org/10.21105/joss.05015
+<a id="reference-jnmfpaper2"></a>
+
+- **jnmfpaper2:** Liviu Badea, (2008) Extracting Gene Expression Profiles Common to Colon and Pancreatic Adenocarcinoma using Simultaneous nonnegative matrix factorization. Pacific Symposium on Biocomputing 13:279-290.
+<a id="reference-jnmfpaper3"></a>
+
+- **jnmfpaper3:** Shihua Zhang, et al. (2012) Discovery of multi-dimensional modules by integrative analysis of cancer genomic data. Nucleic Acids Research 40(19), 9379-9391.
+<a id="reference-jnmfpaper4"></a>
+
+- **jnmfpaper4:** Zi Yang, et al. (2016) A non-negative matrix factorization method for detecting modules in heterogeneous omics multi-modal data, Bioinformatics 32(1), 1-8.
+<a id="reference-jnmfpaper5"></a>
+
+- **jnmfpaper5:** Y. Kenan Yilmaz et al., (2010) Probabilistic Latent Tensor Factorization, International Conference on Latent Variable Analysis and Signal Separation 346-353.
+<a id="reference-jnmfpaper6"></a>
+
+- **jnmfpaper6:** N. Fujita et al., (2018) Biomarker discovery by integrated joint non-negative matrix factorization and pathway signature analyses, Scientific Report.
+<a id="reference-jnmfcode1"></a>
+
+- **jnmfcode1:** https://rdrr.io/cran/nnTensor/man/JNMF.html
+<a id="reference-jnmfcode2"></a>
+
+- **jnmfcode2:** https://github.com/rikenbit/nnTensor
+
+#### See Also
+
+- `imml.decomposition.JNMF`
+- `imml.impute.JNMFImputer`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.feature_selection import JNMFFeatureSelector
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).uniform(size=(20, 10))) for i in range(3)]
+>>> transformer = JNMFFeatureSelector(n_components = 5)
+>>> transformed_Xs = transformer.fit_transform(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (returns an instance of self.)
+
+### `transform(Xs)`
+
+Project data into the learned space.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`transformed_Xs`** (list of array-likes objects, shape (n_samples, n_components))
+
+The projected data.
+
+### `fit_transform(Xs, y=None, **fit_params)`
+
+Fit to data, then transform it.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different data modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+**`fit_params`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`transformed_X`** (array-likes objects of shape (n_samples, n_components))
+
+The projected data.

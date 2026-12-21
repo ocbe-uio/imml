@@ -5,12 +5,140 @@ description: "iMML Ampute"
 
 ## Amputer
 
-**API:** `imml.ampute.Amputer`
+**Import:** `from imml.ampute import Amputer`
 
-## Remove Modalities
+**Signature:** `Amputer(p: float=0.1, mechanism: str='mem', weights: list=None, random_state: int=None, factor: str=None, noise_ratio: float=0)`
 
-**API:** `imml.ampute.RemoveMods`
+Simulate block-wise missingness in a fully observed multi-modal dataset.
 
-**API:** `imml.ampute.remove_mods`
+With factor-based MNAR, samples are grouped by their feature values or outcomes. One group remains complete, and each other group receives a distinct missingness pattern. The factor controls sample selection; `weights` continues to control the number of modalities missing from each pattern.
 
-For complete generated method signatures, parameters, and return values, see the [full API documentation on Read the Docs](https://imml.readthedocs.io/stable/main/modules/ampute.html).
+#### Parameters
+
+**`p`** (float, default=0.1)
+
+Target fraction of incomplete samples.
+
+**`mechanism`** (&#123;'mem', 'mcar', 'mnar', 'pm'&#125;, default='mem')
+
+Missingness mechanism: mutually exclusive missing, missing completely at random, missing not at random, or partial missing.
+
+**`weights`** (array-like, default=None)
+
+Probabilities associated with each number of missing modalities. If not given, a uniform distribution is used. Only used for `"mnar"` or `"mem"` mechanisms.
+
+**`random_state`** (int, default=None)
+
+If int, random_state is the seed used by the random number generator.
+
+**`factor`** (&#123;'x', 'y', None&#125;, default=None)
+
+Grouping factor for `mechanism="mnar"`. `"x"` standardizes each modality, extracts its first principal component, concatenates the components, and groups samples using KMeans. `"y"` groups samples by unique values in the one-dimensional outcome passed to `fit`. Factor-based MNAR selects incomplete samples according to these groups; the factor does not determine which modalities are missing. `None` retains the existing random MNAR behavior.
+
+**`noise_ratio`** (float, default=0)
+
+Finite fraction in [0, 1] of samples to reassign to another group's missingness pattern. The requested number of rows is rounded to an integer. A nonzero value is only supported for factor-based MNAR. Feasible reassignments preserve the p-based number of incomplete samples and can move rows between complete and incomplete patterns. If `p=0` and the rounded number of requested noisy rows is positive, reassignment is infeasible and raises `ValueError`.
+
+#### Raises
+
+ValueError If `mechanism` is unsupported, `p` is outside [0, 1], `factor` is unsupported or used with another mechanism, or `noise_ratio` is not finite, outside [0, 1], or nonzero without factor-based MNAR.
+
+#### See Also
+
+- `imml.ampute.RemoveMods`
+- `imml.ampute.remove_mods`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> y = np.repeat([0, 1], 10)
+>>> transformer = Amputer(p=0.2, mechanism="mnar", factor="y", random_state=42)
+>>> transformed_Xs = transformer.fit_transform(Xs, y=y)
+```
+
+### `fit(Xs: list, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (array-like of shape (n_samples,), default=None)
+
+One-dimensional outcome used as the grouping factor when `factor="y"`. It must be provided in this case and have the same number of samples as `Xs`. The fitted values are used by `transform`; for other factor settings, `y` is ignored.
+
+#### Returns
+
+**`self`** (Amputer)
+
+Fitted transformer.
+
+#### Raises
+
+ValueError If `factor="y"` and `y` is missing, not one-dimensional, or has a different number of samples than `Xs`.
+
+### `transform(Xs: list)`
+
+Ampute a fully observed multi-modal dataset.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`transformed_Xs`** (list of array-likes objects, shape (n_samples, n_features), length n_mods)
+
+The amputed multi-modal dataset.
+
+#### Raises
+
+ValueError If the fitted outcome length does not match `Xs`, or factor-based MNAR cannot satisfy `p` and the available missingness patterns. An infeasible noise reassignment also raises this error.
+
+#### Notes
+
+When `factor="y"`, the outcome values retained by `fit` define the groups and must correspond to the samples in `Xs` in the same order.
+
+**Import:** `from imml.ampute import RemoveMods`
+
+**Signature:** `RemoveMods(observed_mod_indicator)`
+
+A transformer that generates block-wise missingness patterns in complete multi-modal datasets. Apply [FunctionTransformer](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.FunctionTransformer.html) (from `Scikit-learn`) with `remove_modalities` as a function.
+
+#### Parameters
+
+**`observed_mod_indicator`** (array-like of shape (n_samples, n_mods))
+
+Boolean array-like indicating observed modalities for each sample.
+
+#### See Also
+
+- `imml.ampute.Amputer`
+- `imml.ampute.remove_mods`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.ampute import RemoveMods
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> observed_mod_indicator = np.random.default_rng(42).choice(2, size=(len(Xs[0]), len(Xs)))
+>>> transformer = RemoveMods(observed_mod_indicator = observed_mod_indicator)
+>>> transformer.fit_transform(Xs)
+```

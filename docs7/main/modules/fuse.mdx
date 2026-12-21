@@ -5,26 +5,140 @@ description: "iMML Fuse"
 
 ## Attention Fusion
 
-**API:** `imml.fuse.AttentionFusion`
+**Import:** `from imml.fuse import AttentionFusion`
 
-## Concat Fusion
+**Signature:** `AttentionFusion(n_features: int, bias=False)`
 
-**API:** `imml.fuse.ConcatFusion`
+PyTorch module to fuse modalities using the attention mechanism. [#attentionpaper](#reference-attentionpaper)
 
-## EmbraceNet
+#### References
 
-**API:** `imml.fuse.EmbraceNet`
+<a id="reference-attentionpaper"></a>
 
-## Max Fusion
+- **attentionpaper:** Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, Kaiser Ł, Polosukhin I. Attention is all you need. Advances in neural information processing systems. 2017;30.
 
-**API:** `imml.fuse.MaxFusion`
+#### Example
 
-## Mean Fusion
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.fuse import AttentionFusion
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> fuse = AttentionFusion()
+>>> fuse(Xs)
+```
 
-**API:** `imml.fuse.MeanFusion`
+### `forward(x: Tensor)`
 
-## Sum Fusion
+**Import:** `from imml.fuse import ConcatFusion`
 
-**API:** `imml.fuse.SumFusion`
+**Signature:** `ConcatFusion()`
 
-For complete generated method signatures, parameters, and return values, see the [full API documentation on Read the Docs](https://imml.readthedocs.io/stable/main/modules/fuse.html).
+PyTorch module to fuse modalities by concatenating them.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.fuse import ConcatFusion
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> fuse = ConcatFusion()
+>>> fuse(Xs)
+```
+
+### `forward(x: Tensor)`
+
+**Import:** `from imml.fuse import EmbraceNet`
+
+**Signature:** `EmbraceNet(missing_values: float=None)`
+
+PyTorch module to fuse modalities using EmbraceNet. [#embracenetpaper](#reference-embracenetpaper) [#embracenetcode1](#reference-embracenetcode1) [#embracenetcode2](#reference-embracenetcode2)
+
+#### Parameters
+
+**`missing_values`** (float, default=0.)
+
+Value to use for missing data.
+
+#### References
+
+<a id="reference-embracenetpaper"></a>
+
+- **embracenetpaper:** Choi JH, Lee JS. EmbraceNet: A robust deep learning architecture for multimodal classification. Information Fusion. 2019 Nov 1;51:259-70.
+<a id="reference-embracenetcode1"></a>
+
+- **embracenetcode1:** https://github.com/luisvalesilva/multisurv/tree/master
+<a id="reference-embracenetcode2"></a>
+
+- **embracenetcode2:** https://github.com/idearibosome/embracenet
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.fuse import EmbraceNet
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> fuse = EmbraceNet()
+>>> fuse(Xs)
+```
+
+### `forward(x)`
+
+**Import:** `from imml.fuse import MaxFusion`
+
+**Signature:** `MaxFusion()`
+
+PyTorch module to fuse modalities using the max operation.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.fuse import MaxFusion
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> fuse = MaxFusion()
+>>> fuse(Xs)
+```
+
+### `forward(x: Tensor)`
+
+**Import:** `from imml.fuse import MeanFusion`
+
+**Signature:** `MeanFusion()`
+
+PyTorch module to fuse modalities using the mean operation.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.fuse import MeanFusion
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> fuse = MeanFusion()
+>>> fuse(Xs)
+```
+
+### `forward(x: Tensor)`
+
+**Import:** `from imml.fuse import SumFusion`
+
+**Signature:** `SumFusion()`
+
+PyTorch module to fuse modalities using the sum operation.
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.fuse import SumFusion
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> fuse = SumFusion()
+>>> fuse(Xs)
+```
+
+### `forward(x: Tensor)`
