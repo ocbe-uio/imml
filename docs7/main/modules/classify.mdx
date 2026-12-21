@@ -1,0 +1,469 @@
+---
+title: "Classify"
+description: "iMML Classify"
+---
+
+## Missing Modalities in Multimodal healthcare data (M3Care)
+
+**Import:** `from imml.classify import M3Care`
+
+**Signature:** `M3Care(input_dim: list=None, hidden_dim: int=128, embed_size: int=128, modalities: list=None, vocab: list=None, learning_rate: float=0.0001, weight_decay: float=0.0001, output_dim: int=1, loss_fn: callable=None, keep_prob: float=0.5, extractors: list=None)`
+
+Missing Modalities in Multimodal healthcare data (M3Care). [#m3carepaper](#reference-m3carepaper) [#m3carecode](#reference-m3carecode) [#m3carecode2](#reference-m3carecode2)
+
+M3Care is a multimodal classification framework that handles missing modalities by imputing latent task-relevant information using similar samples, based on a modality-adaptive similarity metric. It supports heterogeneous input types (e.g., tabular, text, vision).
+
+This class provides training, validation, testing, and prediction logic compatible with the [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+#### Parameters
+
+**`input_dim`** (list of int, default=None)
+
+A list specifying the input dimensions for each tabular modality.
+
+**`hidden_dim`** (int, default=128)
+
+Hidden dimension size.
+
+**`embed_size`** (int, default=128)
+
+Size of the shared embedding space where modalities are projected.
+
+**`modalities`** (list of str, default=None)
+
+Names of the modalities. Options are "tabular", "text" and "image".
+
+**`vocab`** (list, default=None)
+
+List with path to corpus file, maximum number of words in vocabulary, and freq_cutoff (if word occurs n < freq_cutoff times, drop the word). If you want to pass your own Vocab object, use just a list with one element [Vocab]. If None, ["test.de-en.en", 50000, 2] will be used (if applicable). [#m3carecode](#reference-m3carecode)
+
+**`learning_rate`** (float, default=1e-4)
+
+Learning rate for the optimizer.
+
+**`weight_decay`** (float, default=1e-4)
+
+Weight decay used by the optimizer.
+
+**`output_dim`** (int, default=1)
+
+Number of classes in your response variable. Typically 1 for binary classification.
+
+**`loss_fn`** (callable, default=None)
+
+Loss function. If None, defaults to `nn.BCEWithLogitsLoss()` if output_dim == <=2, else `nn.CrossEntropyLoss()`.
+
+**`keep_prob`** (float, default=0.5)
+
+Dropout keep probability used in MLP layers.
+
+**`extractors`** (list of nn.Module, default=None)
+
+List of custom feature extractors for each modality. If None, defaults will be used.
+
+#### References
+
+<a id="reference-m3carepaper"></a>
+
+- **m3carepaper:** Zhang, Chaohe, et al. "M3care: Learning with missing modalities in multimodal healthcare data." Proceedings of the 28th ACM SIGKDD conference on knowledge discovery and data mining. 2022.
+<a id="reference-m3carecode"></a>
+
+- **m3carecode:** https://github.com/choczhang/M3Care/
+<a id="reference-m3carecode2"></a>
+
+- **m3carecode2:** https://github.com/pcyin/pytorch_basic_nmt/tree/master
+
+#### See Also
+
+- `imml.load.M3CareDataset`
+
+#### Example
+
+```pycon
+>>> from lightning import Trainer
+>>> import numpy as np
+>>> import pandas as pd
+>>> from torch.utils.data import DataLoader
+>>> from imml.classify import M3Care
+>>> from imml.load import M3CareDataset
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((2, 10)))]
+>>> Xs.append(pd.DataFrame(np.random.default_rng(42).random((2, 15))))
+>>> Xs.append(pd.DataFrame(["docs/figures/graph.png", "docs/figures/logo_imml.png"]))
+>>> Xs.append(pd.DataFrame(["This is the graphical abstract of iMML.", "This is the logo of iMML."]))
+>>> Xs = Amputer(p=0.2, random_state=42).fit_transform(Xs) # this step is optional
+>>> y = pd.Series(np.random.default_rng(42).integers(0, 2, len(Xs[0])), dtype=np.float32)
+>>> train_data = M3CareDataset(Xs=Xs, y=y)
+>>> train_dataloader = DataLoader(dataset=train_data, batch_size=10, shuffle=True)
+>>> trainer = Trainer(max_epochs=1, logger=False, enable_checkpointing=False)
+>>> modalities = ["tabular", "tabular", "image", "text"]
+>>> estimator = M3Care(modalities=modalities, input_dim=[X.shape[1] for X,mod in zip(Xs, modalities) if mod=="tabular"])
+>>> trainer.fit(estimator, train_dataloader)
+>>> trainer.predict(estimator, train_dataloader)
+```
+
+### `training_step(batch, batch_idx=None)`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `validation_step(batch, batch_idx=None)`
+
+Method required for validating using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `test_step(batch, batch_idx=None)`
+
+Method required for testing using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `predict_step(batch, batch_idx=None)`
+
+Method required for predicting using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `configure_optimizers()`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+**Import:** `from imml.classify import MUSE`
+
+**Signature:** `MUSE(input_dim: list=None, hidden_dim: int=128, modalities: list=None, tokenizer=None, learning_rate: float=0.0002, weight_decay: float=0.0, output_dim: int=1, extractors: list=None, gnn_layers: int=2, gnn_norm: str=None, loss_fn: callable=None, bert_type: str='prajjwal1/bert-tiny', dropout: float=0.25)`
+
+MUtual-conSistEnt graph contrastive learning (MUSE). [#musepaper](#reference-musepaper) [#musecode](#reference-musecode)
+
+MUSE is a multimodal representation learning framework designed to handle missing modalities and partially labeled data. It uses a bipartite graph between samples and modalities to support arbitrary missingness patterns and a mutual-consistent contrastive loss to encourage the learning of label-discriminative, modality-consistent features.
+
+This class provides training, validation, testing, and prediction logic compatible with the [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+#### Parameters
+
+**`input_dim`** (list of int, default=None)
+
+A list specifying the input dimensions for each tabular/series modality.
+
+**`hidden_dim`** (int, default=128)
+
+Hidden dimension size.
+
+**`modalities`** (list of str, default=None)
+
+Names of the modalities. Options are "tabular", "text" and "series".
+
+**`tokenizer`** (str, default=None)
+
+Tokenizer to use for text modality. If None, defaults to "emilyalsentzer/Bio_ClinicalBERT" tokenizer.
+
+**`learning_rate`** (float, default=2e-4)
+
+Learning rate for the optimizer.
+
+**`weight_decay`** (float, default=0)
+
+Weight decay used by the optimizer.
+
+**`output_dim`** (int, default=1)
+
+Number of classes in your response variable. Typically 1 for binary classification.
+
+**`extractors`** (list of nn.Module, default=None)
+
+List of custom feature extractors for each modality. If None, defaults will be used.
+
+**`gnn_layers`** (int, default=2)
+
+Number of GNN layers used to propagate sample-modality representations.
+
+**`gnn_norm`** (str or None, default=None)
+
+Optional normalization strategy in GNN layers (e.g., 'batchnorm', 'layernorm').
+
+**`loss_fn`** (callable, default=None)
+
+Loss function. If None, defaults to `nn.BCEWithLogitsLoss()` if output_dim == <=2, else `nn.CrossEntropyLoss()`.
+
+**`bert_type`** (str, default="prajjwal1/bert-tiny")
+
+HuggingFace model name or path for BERT backbone used in the text encoder.
+
+**`dropout`** (float, default=0.25)
+
+Dropout rate applied in the encoders and classifier head.
+
+#### References
+
+<a id="reference-musepaper"></a>
+
+- **musepaper:** Wu, Zhenbang, et al. "Multimodal patient representation learning with missing modalities and labels." The Twelfth International Conference on Learning Representations. 2024.
+<a id="reference-musecode"></a>
+
+- **musecode:** https://github.com/zzachw/MUSE/
+
+#### See Also
+
+- `imml.load.MUSEDataset`
+
+#### Example
+
+```pycon
+>>> from lightning import Trainer
+>>> import numpy as np
+>>> import pandas as pd
+>>> from torch.utils.data import DataLoader
+>>> from imml.classify import MUSE
+>>> from imml.load import MUSEDataset
+>>> from imml.ampute import Amputer
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((2, 10)))]
+>>> Xs.append(pd.DataFrame(np.random.default_rng(42).random((2, 15))))
+>>> Xs.append(pd.DataFrame(["This is the graphical abstract of iMML.", "This is the logo of iMML."]))
+>>> Xs = Amputer(p=0.2, random_state=42).fit_transform(Xs) # this step is optional
+>>> y = pd.Series(np.random.default_rng(42).integers(0, 2, len(Xs[0])), dtype=np.float32)
+>>> train_data = MUSEDataset(Xs=Xs, y=y)
+>>> train_dataloader = DataLoader(dataset=train_data, batch_size=10, shuffle=True)
+>>> trainer = Trainer(max_epochs=1, logger=False, enable_checkpointing=False)
+>>> modalities = ["tabular", "tabular", "text"]
+>>> estimator = MUSE(modalities=modalities, input_dim=[Xs[0].shape[1], Xs[1].shape[1]])
+>>> trainer.fit(estimator, train_dataloader)
+>>> trainer.predict(estimator, train_dataloader)
+```
+
+### `training_step(batch, batch_idx=None)`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `validation_step(batch, batch_idx=None)`
+
+Method required for validating using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `test_step(batch, batch_idx=None)`
+
+Method required for testing using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `predict_step(batch, batch_idx=None)`
+
+Method required for predicting using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `configure_optimizers()`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+**Import:** `from imml.classify import PAPPS`
+
+**Signature:** `PAPPS(input_dim, num_classes=2, class_distribution=None, latent_dim=256, hidden_dim=1500, batch_size=32, learning_rate=0.1, beta=0.1, rho=1e-05, wcl=0.01, alpha=1.5, darp_epoch=800, max_epochs=1000)`
+
+Prototype Alignment and Progressive Pseudo-label Sampling (PA-PPS). [#papps_paper](#reference-papps_paper) [#papps_code](#reference-papps_code)
+
+PA-PPS is a class-imbalance-aware method for classification with incomplete, dense numeric modalities and partially observed labels. It combines a shared multi-modal autoencoder, per-modality category contrastive loss, class-prototype imputation, progressive pseudo-label selection, and DARP pseudo-label refinement.
+
+Each training epoch needs predictions and prototypes over the *entire* training set. Supply a dataloader that returns one full-dataset batch (`batch_size=len(dataset)`, `shuffle=False`); PA-PPS splits that batch into its own optimization mini-batches. The dataset batch must include the global class counts, as provided by `imml.load.PAPPSDataset`.
+
+This class provides training, validation, testing, and prediction logic compatible with the [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+#### Parameters
+
+**`input_dim`** (list of int)
+
+Number of features in each numeric modality.
+
+**`num_classes`** (int, default=2)
+
+Number of classes, encoded as integers from 0 to `num_classes - 1`.
+
+**`class_distribution`** (array-like, default=None)
+
+Global sample count for each class. When omitted, it is read from the full-dataset batch. These counts are used for progressive sampling and DARP, as in the reference implementation.
+
+**`latent_dim`** (int, default=256)
+
+Shared latent representation size.
+
+**`hidden_dim`** (int, default=1500)
+
+Final hidden size in each modality encoder and decoder.
+
+**`batch_size`** (int, default=32)
+
+Internal optimization mini-batch size.
+
+**`learning_rate`** (float, default=0.1)
+
+SGD learning rate.
+
+**`beta`** (float, default=0.1)
+
+Reconstruction-loss coefficient.
+
+**`rho`** (float, default=1e-5)
+
+Category-contrastive-loss coefficient.
+
+**`wcl`** (float, default=0.01)
+
+Unlabeled classification-loss coefficient.
+
+**`alpha`** (float, default=1.5)
+
+DARP pseudo-label selection multiplier.
+
+**`darp_epoch`** (int, default=800)
+
+Start DARP refinement after this zero-based epoch.
+
+**`max_epochs`** (int, default=1000)
+
+Number of training epochs, used for progressive pseudo-label selection.
+
+#### Example
+
+```pycon
+>>> from lightning import Trainer
+>>> from torch.utils.data import DataLoader
+>>> from imml.classify import PAPPS
+>>> from imml.load import PAPPSDataset
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> dataset = PAPPSDataset(Xs, y)
+>>> loader = DataLoader(dataset, batch_size=len(dataset), shuffle=False)
+>>> model = PAPPS(input_dim=[X.shape[1] for X in Xs], num_classes=3, max_epochs=2)
+>>> Trainer(max_epochs=2).fit(model, loader)
+```
+
+#### References
+
+<a id="reference-papps_paper"></a>
+
+- **papps_paper:** Prototype alignment and progressive pseudo-label sampling for class-imbalanced incomplete multi-view classification.
+<a id="reference-papps_code"></a>
+
+- **papps_code:** https://github.com/liy1998/PA-PPS
+
+#### See Also
+
+- `imml.load.PAPPSDataset`
+
+### `forward(Xs, missing_mod_indicator)`
+
+### `training_step(batch, batch_idx=None)`
+
+### `validation_step(batch, batch_idx=None)`
+
+### `test_step(batch, batch_idx=None)`
+
+### `predict_step(batch, batch_idx=None)`
+
+### `configure_optimizers()`
+
+**Import:** `from imml.classify import RAGPT`
+
+**Signature:** `RAGPT(max_text_len: int=40, max_image_len: int=145, vilt: ViltModel=None, image_processor: ViltImageProcessor=None, prompt_position: int=0, prompt_length: int=1, dropout_rate: float=0.2, hidden_dim: int=768, output_dim: int=2, loss_fn: callable=None, learning_rate: float=0.001, weight_decay: float=0.02)`
+
+Retrieval-AuGmented dynamic Prompt Tuning (RAGPT). [#ragptpaper](#reference-ragptpaper) [#ragptcode](#reference-ragptcode)
+
+RAGPT is designed for incomplete vision-language learning, where one modality may be missing at inference or training time. It combines three core modules to address this challenge: 1) Multi-Channel Retriever, which retrieves semantically similar instances from a training database, per modality; 2) Missing Modality Generator, which fills in missing modality data using context from retrieved neighbors; and 3) Context-Aware Prompter, which generates dynamic prompts based on context to improve downstream classification in multimodal transformers.
+
+This class provides training, validation, testing, and prediction logic compatible with the [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+#### Parameters
+
+**`vilt`** (transformers.ViltModel, optional)
+
+Pretrained model used for joint vision-language encoding. If None, defaults to ViltModel.from_pretrained('dandelin/vilt-b32-mlm').
+
+**`image_processor`** (transformers.ViltImageProcessor, default=None)
+
+Image processor used with the ViLT model for image preprocessing. If None, defaults to ViltImageProcessor.from_pretrained('dandelin/vilt-b32-mlm').
+
+**`max_text_len`** (int, default=40)
+
+Maximum token length for text inputs (used during prompt generation). Must not exceed the max_position_embeddings of the ViLT model (default: 40 for 'dandelin/vilt-b32-mlm').
+
+**`max_image_len`** (int, default=145)
+
+Maximum number of image patches/tokens processed by the vision encoder.
+
+**`prompt_position`** (int, default=0)
+
+Index position at which to insert dynamic prompts in the transformer input sequence.
+
+**`prompt_length`** (int, default=1)
+
+Number of prompt tokens to insert for dynamic prompt tuning.
+
+**`dropout_rate`** (float, default=0.2)
+
+Dropout probability.
+
+**`hidden_dim`** (int, default=768)
+
+Hidden dimension size.
+
+**`output_dim`** (int, default=2)
+
+Number of classes in your response variable. Typically 2 for binary classification.
+
+**`loss_fn`** (callable, default=None)
+
+Loss function. If None, defaults to `nn.BCEWithLogitsLoss()` if output_dim == <=2, else `nn.CrossEntropyLoss()`.
+
+**`learning_rate`** (float, default=1e-3)
+
+Learning rate for the optimizer.
+
+**`weight_decay`** (float, default=2e-2)
+
+Weight decay used by the optimizer.
+
+#### References
+
+<a id="reference-ragptpaper"></a>
+
+- **ragptpaper:** Lang, J., Z. Cheng, T. Zhong, and F. Zhou. “Retrieval-Augmented Dynamic Prompt Tuning for Incomplete Multimodal Learning”. Proceedings of the AAAI Conference on Artificial Intelligence, vol. 39, no. 17, Apr. 2025, pp. 18035-43, doi:10.1609/aaai.v39i17.33984.
+<a id="reference-ragptcode"></a>
+
+- **ragptcode:** https://github.com/Jian-Lang/RAGPT/
+
+#### See Also
+
+- `imml.load.RAGPTDataset`
+
+#### Example
+
+```pycon
+>>> from imml.load import RAGPTDataset
+>>> from imml.classify import RAGPT
+>>> from lightning import Trainer
+>>> from torch.utils.data import DataLoader
+>>> images = ["docs/figures/graph.png", "docs/figures/logo_imml.png",
+"docs/figures/graph.png", "docs/figures/logo_imml.png"]
+>>> texts = ["This is the graphical abstract of iMML.", "This is the logo of iMML.",
+"This is the graphical abstract of iMML.", "This is the logo of iMML."]
+>>> Xs = [
+pd.DataFrame(images),
+pd.DataFrame(texts),
+]
+>>> y = [0, 1, 0, 1]
+>>> modalities = ["image", "text"]
+>>> tmp_path = tempfile.mkdtemp()
+>>> train_data = RAGPTDataset(Xs=Xs, y=y, Xs_bank=Xs, y_bank=y, modalities=modalities,
+n_neighbors=1, prompt_path=str(tmp_path))
+>>> train_dataloader = DataLoader(train_data, batch_size=len(train_data))
+>>> trainer = Trainer(max_epochs=2, logger=False, enable_checkpointing=False)
+>>> estimator = RAGPT()
+>>> trainer.fit(estimator, train_dataloader)
+>>> trainer.predict(estimator, train_dataloader)
+```
+
+### `training_step(batch, batch_idx=None)`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `validation_step(batch, batch_idx=None)`
+
+Method required for validating using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `test_step(batch, batch_idx=None)`
+
+Method required for testing using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `predict_step(batch, batch_idx=None)`
+
+Method required for predicting using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `configure_optimizers()`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).

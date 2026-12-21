@@ -1,0 +1,96 @@
+---
+title: "Algorithm selection guide"
+description: "iMML Algorithm selection guide"
+---
+
+This page provides a quick overview of the available algorithms in
+iMML and the supported input modalities.
+Use this table to choose an appropriate method for your task and check
+whether additional modules or dependencies are required.
+
+| Task              | Algorithm                                     | Input modalities               | Module | Extra dependencies |
+|-------------------|-----------------------------------------------|--------------------------------|--------|--------------------|
+| Classification    | `imml.classify.M3Care`                       | Numeric \| Image \| Text       | deep   |                    |
+| Classification    | `imml.classify.MUSE`                         | Numeric \| Text \| Time series | deep   |                    |
+| Classification    | `imml.classify.PAPPS`                        | Numeric                        | deep   |                    |
+| Classification    | `imml.classify.RAGPT`                        | Image & Text                   | deep   |                    |
+| Clustering        | `imml.cluster.DAIMC`                         | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.EEIMVC`                        | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.IMSCAGL`                       | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.IMSR`                          | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.IntegrAO`                      | Numeric                        | deep   |                    |
+| Clustering        | `imml.cluster.LFIMVC`                        | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.MKKMIK`                        | Numeric                        | octave | octave             |
+| Clustering        | `imml.cluster.MLMF`                          | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.MONET`                         | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.MRGCN`                         | Numeric                        | deep   |                    |
+| Clustering        | `imml.cluster.NEMO`                          | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.OMVC`                          | Numeric                        | octave | octave             |
+| Clustering        | `imml.cluster.OPIMC`                         | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.OSLFIMVC`                      | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.PIMVC`                         | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.SIMCADC`                       | Numeric                        |        |                    |
+| Clustering        | `imml.cluster.SUMO`                          | Numeric                        |        |                    |
+| Decomposition     | `imml.decomposition.DFMF`                    | Numeric                        |        |                    |
+| Decomposition     | `imml.decomposition.MOFA`                    | Numeric                        |        |                    |
+| Decomposition     | `imml.decomposition.JNMF`                    | Numeric                        |        |                    |
+| Feature selection | `imml.feature_selection.JNMFFeatureSelector` | Numeric                        |        |                    |
+| Attention fusion  | `imml.fuse.AttentionFusion`                  | Numeric                        | deep   |                    |
+| Concat fusion     | `imml.fuse.ConcatFusion`                     | Numeric                        | deep   |                    |
+| EmbraceNet        | `imml.fuse.EmbraceNet`                       | Numeric                        | deep   |                    |
+| Max fusion        | `imml.fuse.MaxFusion`                        | Numeric                        | deep   |                    |
+| Mean fusion       | `imml.fuse.MeanFusion`                       | Numeric                        | deep   |                    |
+| Sum fusion        | `imml.fuse.SumFusion`                        | Numeric                        | deep   |                    |
+| Impute            | `imml.impute.DFMFImputer`                    | Numeric                        |        |                    |
+| Impute            | `imml.impute.MOFAImputer`                    | Numeric                        |        |                    |
+| Impute            | `imml.impute.JNMFImputer`                    | Numeric                        |        |                    |
+| Statistics        | `imml.statistics.pid`                        | Numeric                        |        |                    |
+| Survival          | `imml.survival.MultiSurv`                    | Numeric                        | deep   |                    |
+
+## How to install an additional module
+
+See our
+[page](https://imml.readthedocs.io/stable/main/installation.html#optional-dependencies)
+on how to install a module.
+
+## How to install extra dependencies
+
+### Extra dependencies when using "octave" module
+
+In order to use 'octave' as an engine, you will need to have
+Octave in your machine. In linux, you can
+install it using the following commands:
+
+``` bash
+sudo apt install octave
+```
+
+For other platforms, please refer to the [official
+guides](https://octave.org/download).
+
+Additionally, to install extra dependencies, execute the following
+commands in a terminal:
+
+``` bash
+sudo apt install octave-control
+sudo apt install octave-statistics
+```
+
+### Extra dependencies when using "r" module
+
+In order to use 'r' as an engine, you will need to have R in your
+machine. In linux, you can install it using the following commands:
+
+``` bash
+sudo apt install r-base r-base-dev -y
+```
+
+For other platforms, please refer to the [official
+guides](https://cran.r-project.org/doc/manuals/r-patched/R-admin.html).
+
+Additionally, to install extra dependencies, execute the following
+commands in R:
+
+``` R
+install.packages("nnTensor")
+```

@@ -1,0 +1,2263 @@
+---
+title: "Cluster"
+description: "iMML Cluster"
+---
+
+## Doubly Aligned Incomplete Multi-view Clustering (DAIMC)
+
+**Import:** `from imml.cluster import DAIMC`
+
+**Signature:** `DAIMC(n_clusters: int=8, alpha: float=1, beta: float=1, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Doubly Aligned Incomplete Multi-view Clustering (DAIMC). [#daimcpaper1](#reference-daimcpaper1) [#daimcpaper2](#reference-daimcpaper2) [#daimccode](#reference-daimccode)
+
+The DAIMC algorithm integrates weighted semi-nonnegative matrix factorization (semi-NMF) to address incomplete multi-view clustering challenges. It leverages instance alignment information to learn a unified latent feature matrix across views and employs L2,1-Norm regularized regression to establish a consensus basis matrix, minimizing the impact of missing instances.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`alpha`** (float, default=1)
+
+Nonnegative value.
+
+**`beta`** (float, default=1)
+
+Define the trade-off between sparsity and accuracy of regression for the i-th modality.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default=python)
+
+Engine to use for computing the model. Current options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Commont latent feature matrix to be used as input for the KMeans clustering step.
+
+**`U_`** (list of n_mods array-like of shape (n_features_i, n_clusters))
+
+Basis matrices.
+
+**`B_`** (list of n_mods array-like of shape (n_features_i, n_clusters))
+
+Regression coefficient matrices.
+
+#### References
+
+<a id="reference-daimcpaper1"></a>
+
+- **daimcpaper1:** Menglei Hu and Songcan Chen. 2018. Doubly aligned incomplete multi-view clustering. In Proceedings of the 27th International Joint Conference on Artificial Intelligence (IJCAI'18). AAAI Press, 2262–2268.
+<a id="reference-daimcpaper2"></a>
+
+- **daimcpaper2:** Jie Wen, Zheng Zhang, Lunke Fei, Bob Zhang, Yong Xu, Zhao Zhang, Jinxing Li, A Survey on Incomplete Multi-view Clustering, IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, 2022.
+<a id="reference-daimccode"></a>
+
+- **daimccode:** https://github.com/DarrenZZhang/Survey_IMC
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import DAIMC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = DAIMC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import EEIMVC`
+
+**Signature:** `EEIMVC(n_clusters: int=8, kernel: callable=None, max_iter: int=100, lambda_reg: float=1.0, qnorm: float=2.0, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Efficient and Effective Incomplete Multi-view Clustering (EE-IMVC). [#eeimvcpaper](#reference-eeimvcpaper) [#eeimvccode](#reference-eeimvccode)
+
+EE-IMVC impute missing views with a consensus clustering matrix that is regularized with prior knowledge.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`kernel`** (callable, default=None)
+
+Specifies the kernel type to be used in the algorithm. By default, it applies dot product kernel.
+
+**`lambda_reg`** (float, default=1.)
+
+Regularization parameter. The algorithm demonstrated stable performance across a wide range of this hyperparameter.
+
+**`qnorm`** (float, default=2.)
+
+Regularization parameter. The algorithm demonstrated stable performance across a wide range of this hyperparameter.
+
+**`max_iter`** (int, default=100)
+
+Maximum number of iterations.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default=python)
+
+Engine to use for computing the model. Current options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`WP_`** (array-like of shape (n_clusters, n_clusters, n_mods))
+
+p-th permutation matrix.
+
+**`HP_`** (array-like of shape (n_samples, n_clusters, n_mods))
+
+missing part of the p-th base clustering matrix.
+
+**`beta_`** (array-like of shape (n_mods,))
+
+Adaptive weights of clustering matrices.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-eeimvcpaper"></a>
+
+- **eeimvcpaper:** X. Liu et al., "Efficient and Effective Regularized Incomplete Multi-View Clustering," in IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 43, no. 8, pp. 2634-2646, 1 Aug. 2021, doi: 10.1109/TPAMI.2020.2974828.
+<a id="reference-eeimvccode"></a>
+
+- **eeimvccode:** https://github.com/xinwangliu/TPAMI_EEIMVC
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import EEIMVC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = EEIMVC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import IMSCAGL`
+
+**Signature:** `IMSCAGL(n_clusters: int=8, lambda1: float=0.1, lambda2: float=1000, lambda3: float=100, k: int=5, neighbor_mode: str='KNN', weight_mode: str='Binary', max_iter: int=100, miu: float=0.01, rho: float=1.1, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Incomplete Multiview Spectral Clustering With Adaptive Graph Learning (IMSCAGL). [#imscaglpaper1](#reference-imscaglpaper1) [#imscaglpaper2](#reference-imscaglpaper2) [#imscaglcode1](#reference-imscaglcode1) [#imscaglcode2](#reference-imscaglcode2)
+
+IMSCAGL utilizes graph learning and spectral clustering techniques to derive a unified representation for incomplete multiview clustering.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`lambda1`** (float, default=0.1)
+
+Penalty parameter for learning model of the multi-modal subspace clustering.
+
+**`lambda2`** (float, default=1000)
+
+Penalty parameter for learning model of the multi-modal subspace clustering.
+
+**`lambda3`** (float, default=100)
+
+Penalty parameter for learning the consensus representation from those cluster X matrices of all views.
+
+**`k`** (int, default=5)
+
+Parameter k of KNN graph.
+
+**`neighbor_mode`** (str, default='KNN')
+
+Indicates how to construct the graph. Options are 'KNN' (default), and 'Supervised'.
+
+**`weight_mode`** (str, default='Binary')
+
+Indicates how to assign weights for each edge in the graph. Options are 'Binary' (default), 'Cosine' and 'HeatKernel'.
+
+**`max_iter`** (int, default=100)
+
+Maximum number of iterations.
+
+**`miu`** (float, default=0.01)
+
+Constant for updating variables during the learning process.
+
+**`rho`** (float, default=100)
+
+Constant for updating variables during the learning process.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. Options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus representation matrix to be used as input for the KMeans clustering step.
+
+#### References
+
+<a id="reference-imscaglpaper1"></a>
+
+- **imscaglpaper1:** J. Wen, Y. Xu and H. Liu, "Incomplete Multiview Spectral Clustering With Adaptive Graph Learning," in IEEE Transactions on Cybernetics, vol. 50, no. 4, pp. 1418-1429, April 2020, doi: 10.1109/TCYB.2018.2884715.
+<a id="reference-imscaglpaper2"></a>
+
+- **imscaglpaper2:** Jie Wen, Zheng Zhang, Lunke Fei, Bob Zhang, Yong Xu, Zhao Zhang, Jinxing Li, A Survey on Incomplete Multi-view Clustering, IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, 2022.
+<a id="reference-imscaglcode1"></a>
+
+- **imscaglcode1:** https://github.com/DarrenZZhang/Survey_IMC
+<a id="reference-imscaglcode2"></a>
+
+- **imscaglcode2:** https://github.com/ckghostwj/Incomplete-Multiview-Spectral-Clustering-with-Adaptive-Graph-Learning
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import IMSCAGL
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = IMSCAGL(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import IMSR`
+
+**Signature:** `IMSR(n_clusters: int=8, lbd: float=1, gamma: float=1, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Self-representation Subspace Clustering for Incomplete Multi-view Data (IMSR). [#imsrpaper](#reference-imsrpaper) [#imsrcode](#reference-imsrcode)
+
+IMSR performs feature extraction, imputation and self-representation learning to obtain a low-rank regularized consensus coefficient matrix.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`lbd`** (float, default=1)
+
+Positive trade-off parameter used for the optimization function. It is recommended to set from 0 to 1.
+
+**`gamma`** (float, default=1)
+
+Positive trade-off parameter used for the optimization function. It is recommended to set from 0 to 1.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default=python)
+
+Engine to use for computing the model. Current options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-imsrpaper"></a>
+
+- **imsrpaper:** Jiyuan Liu, Xinwang Liu, Yi Zhang, Pei Zhang, Wenxuan Tu, Siwei Wang, Sihang Zhou, Weixuan Liang, Siqi Wang, and Yuexiang Yang. 2021. Self-Representation Subspace Clustering for Incomplete Multi-view Data. In Proceedings of the 29th ACM International Conference on Multimedia (MM '21). Association for Computing Machinery, New York, NY, USA, 2726–2734. https://doi.org/10.1145/3474085.3475379.
+<a id="reference-imsrcode"></a>
+
+- **imsrcode:** https://github.com/liujiyuan13/IMSR-code_release
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import IMSR
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = IMSR(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import IntegrAO`
+
+**Signature:** `IntegrAO(Xs, model: Module=None, n_clusters: int=8, neighbor_size: int=None, hidden_channels: int=128, embedding_dims: int=50, fusing_iteration: int=20, mu: float=0.5, learning_rate: float=0.001, weight_decay: float=0.0001, random_state: int=None)`
+
+Integrate Any Omics (IntegrAO). [#integraopaper](#reference-integraopaper) [#integraocode](#reference-integraocode)
+
+IntegrAO first combines partially overlapping sample graphs from diverse sources and utilizes graph neural networks to produce unified sample embeddings.
+
+This class provides training, validation, testing, and prediction logic compatible with the [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities. It will be used to create the neural network architecture.
+
+**`model`** (nn.Module, default=None)
+
+Deep learning model. If None, it will select IntegrAOModule.
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`neighbor_size`** (int, default=None)
+
+Number of neighbors to use. If None, it will use N/6).
+
+**`hidden_channels`** (int, default=128)
+
+Hidden dimension size.
+
+**`embedding_dims`** (int, default=50)
+
+Size of the shared embedding space where modalities are projected.
+
+**`fusing_iteration`** (int, default=20)
+
+Number of iterations for fusing.
+
+**`mu`** (float, default=0.5)
+
+Normalization factor to scale similarity kernel.
+
+**`learning_rate`** (float, default=1e-3)
+
+Learning rate for the optimizer.
+
+**`weight_decay`** (float, default=2e-2)
+
+Weight decay used by the optimizer.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+#### Attributes
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Commont latent feature matrix.
+
+**`cluster_model_`** (SpectralClustering)
+
+Scikit-learn SpectralClustering object.
+
+**`fused_networks_`** (list of array-like of shape (n_samples_i, n_samples_i))
+
+Modal-specific graphs.
+
+#### References
+
+<a id="reference-integraopaper"></a>
+
+- **integraopaper:** Ma, Shihao, et al. "Moving towards genome-wide data integration for patient stratification with Integrate Any Omics." Nature Machine Intelligence 7.1 (2025): 29-42.
+<a id="reference-integraocode"></a>
+
+- **integraocode:** https://github.com/bowang-lab/IntegrAO
+
+#### See Also
+
+- `imml.load.IntegrAODataset`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import torch
+>>> from imml.cluster import IntegrAO
+>>> from lightning import Trainer
+>>> from torch.utils.data import DataLoader
+>>> from imml.load import IntegrAODataset
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = IntegrAO(Xs=Xs, random_state=42)
+>>> train_data = IntegrAODataset(Xs=Xs, neighbor_size=estimator.neighbor_size, networks=estimator.fused_networks_)
+>>> train_dataloader = DataLoader(dataset=train_data, batch_size=len(Xs[0]))
+>>> trainer = Trainer(max_epochs=2, logger=False, enable_checkpointing=False)
+>>> trainer.fit(estimator, train_dataloader)
+>>> labels = trainer.predict(estimator, train_dataloader)[0]
+```
+
+### `forward(Xs, average=True)`
+
+### `training_step(batch, batch_idx=None)`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `validation_step(batch, batch_idx=None)`
+
+Method required for validating using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `test_step(batch, batch_idx=None)`
+
+Method required for testing using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `predict_step(batch, batch_idx=None)`
+
+Method required for predicting using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `configure_optimizers()`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+**Import:** `from imml.cluster import LFIMVC`
+
+**Signature:** `LFIMVC(n_clusters: int=8, kernel: callable=kernels.Sum(kernels.DotProduct(), kernels.WhiteKernel()), lambda_reg: float=1.0, max_iter: int=200, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Late Fusion Incomplete Multi-View Clustering (LF-IMVC). [#lfimvcpaper](#reference-lfimvcpaper) [#lfimvccode](#reference-lfimvccode)
+
+LF-IMVC jointly learns a consensus clustering matrix, imputes each incomplete base matrix, and optimizes the corresponding permutation matrices to integrate the incomplete clustering matrices generated by incomplete views.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`kernel`** (callable, default=kernels.Sum(kernels.DotProduct(), kernels.WhiteKernel()))
+
+Specifies the kernel type to be used in the algorithm.
+
+**`lambda_reg`** (float, default=1.)
+
+Regularization parameter. The algorithm demonstrated stable performance across a wide range of this hyperparameter.
+
+**`max_iter`** (int, default=200)
+
+Maximum number of iterations.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default=python)
+
+Engine to use for computing the model. Current options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (np.array)
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`WP_`** (array-like of shape (n_clusters, n_clusters, n_mods))
+
+p-th permutation matrix.
+
+**`HP_`** (array-like of shape (n_samples, n_clusters, n_mods))
+
+missing part of the p-th base clustering matrix.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-lfimvcpaper"></a>
+
+- **lfimvcpaper:** X. Liu et al., "Late Fusion Incomplete Multi-View Clustering," in IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 41, no. 10, pp. 2410-2423, 1 Oct. 2019, doi: 10.1109/TPAMI.2018.2879108.
+<a id="reference-lfimvccode"></a>
+
+- **lfimvccode:** https://github.com/xinwangliu/Late-Fusion-Incomplete-Multi-view-Clustering
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import LFIMVC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = LFIMVC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import MKKMIK`
+
+**Signature:** `MKKMIK(n_clusters: int=8, kernel_initialization: str='zeros', kernel: callable=None, qnorm: float=2.0, random_state: int=None, engine: str='octave', verbose=False, clean_space: bool=True)`
+
+Multiple Kernel K-Means with Incomplete Kernels (MKKM-IK). [#mkkmikpaper](#reference-mkkmikpaper) [#mkkmikcode](#reference-mkkmikcode)
+
+MKKM-IK integrates imputation and clustering into a single optimization procedure. Thus, the clustering result guides the missing kernel imputation, and the latter is used to conduct the subsequent clustering. Both procedures will be performed until convergence.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`kernel`** (callable, default=None)
+
+Specifies the kernel type to be used in the algorithm. It uses dot product kernel by default.
+
+**`kernel_initialization`** (str, default="zeros")
+
+Specifies the algorithm to initialize the kernel. It should be one of ['zeros', 'mean', 'knn', 'em', 'laplacian'].
+
+**`lambda_reg`** (float, default=1.)
+
+Regularization parameter. The algorithm demonstrated stable performance across a wide range of this hyperparameter.
+
+**`qnorm`** (float, default=2.)
+
+Regularization parameter. The algorithm demonstrated stable performance across a wide range of this hyperparameter.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='octave')
+
+Engine to use for computing the model. Current options are 'octave'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`gamma_`** (array-like of shape (n_mods,))
+
+Kernel weights.
+
+**`KA_`** (array-like of shape (n_samples, n_mods))
+
+Kernel sub-matrix.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-mkkmikpaper"></a>
+
+- **mkkmikpaper:** X. Liu et al., "Multiple Kernel k-Means with Incomplete Kernels," in IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 42, no. 5, pp. 1191-1204, 1 May 2020, doi: 10.1109/TPAMI.2019.2892416.
+<a id="reference-mkkmikcode"></a>
+
+- **mkkmikcode:** https://github.com/wangsiwei2010/multiple_kernel_clustering_with_absent_kernel
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import MKKMIK
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = MKKMIK(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import MLMF`
+
+**Signature:** `MLMF(n_clusters: int=8, factorization: str='linear', lambda1: float=1.0, lambda2: float=1.0, layers: list=None, max_iter: int=100, tol: float=1e-05, update_h: bool=True, update_last_h: bool=True, update_z: bool=True, nonlinearity: str='tanh', init_z=None, init_h=None, random_state: int=None, engine: str='octave', verbose=False, clean_space: bool=True)`
+
+Multi-layer matrix factorization (MLMF). [#mlmfpaper](#reference-mlmfpaper) [#mlmfcode](#reference-mlmfcode)
+
+MLMF learns a shared representation for multi-modal clustering using linear or nonlinear multi-layer matrix factorization.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`factorization`** (str, default="linear")
+
+Type of factorization that will be applied. Available options are 'linear' and 'nonlinear'.
+
+**`lambda1`** (float, default=1.)
+
+Regularization parameter for the consensus representation.
+
+**`lambda2`** (float, default=1.)
+
+Regularization parameter for aligning modality-specific and consensus representations.
+
+**`layers`** (list, default=None)
+
+Layer dimensions. If None, defaults to `[max(2 * n_clusters, n_clusters + 1), n_clusters]`.
+
+**`max_iter`** (int, default=100)
+
+Maximum number of semi-NMF initialization iterations.
+
+**`tol`** (float, default=1e-5)
+
+Tolerance used by semi-NMF initialization.
+
+**`update_h`** (bool, default=True)
+
+Whether to update H matrices during optimization.
+
+**`update_last_h`** (bool, default=True)
+
+Whether to update the last H matrix during optimization.
+
+**`update_z`** (bool, default=True)
+
+Whether to update Z matrices in the linear factorization.
+
+**`nonlinearity`** (str, default="tanh")
+
+Nonlinearity used when `factorization='nonlinear'`. Options are 'tanh', 'square', 'sigmoid', and 'softplus'.
+
+**`init_z`** (object, default=None)
+
+Optional initial Z matrices.
+
+**`init_h`** (object, default=None)
+
+Optional initial H matrices.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. Current options are 'python' or 'octave'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-mlmfpaper"></a>
+
+- **mlmfpaper:** Yingxuan Ren, Fengtao Ren, Bo Yang, Multi-layer matrix factorization for cancer subtyping using full and partial multi-omics dataset, Briefings in Bioinformatics, Volume 26, Issue 5, September 2025, bbaf448, https://doi.org/10.1093/bib/bbaf448.
+<a id="reference-mlmfcode"></a>
+
+- **mlmfcode:** https://github.com/renyingxuan/MLMF/tree/main
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import MLMF
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = MLMF(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import MONET`
+
+**Signature:** `MONET(n_clusters: int=None, num_repeats: int=15, similarity_mode: str='corr', init_modules: dict=None, iters: int=500, num_of_seeds: int=10, num_of_samples_in_seed: int=10, min_mod_size: int=10, max_sams_per_action: int=10, percentile_remove_edge: int=None, random_state: int=None, verbose: bool=False, n_jobs: int=None)`
+
+Multi Omic Clustering by Non-Exhaustive Types (MONET). [#monetpaper](#reference-monetpaper) [#monetcode](#reference-monetcode)
+
+MONET operates in two distinct phases to extract meaningful information from multi-omics datasets. In the first phase, it constructs an edge-weighted graph for each omic, where the nodes represent individual samples, and the weights indicate the similarity between samples within that particular omic. Moving on to the second phase, MONET identifies modules by identifying dense subgraphs that are shared across multiple omic graphs.
+
+The resulting output comprises a collection of modules, each representing a subset of samples. These modules are mutually exclusive, meaning that samples are assigned to only one module. It is important to note that not all samples are necessarily assigned to a module; those remaining unassigned are referred to as "lonely" samples. Each module, denoted as M, is characterized by its constituent samples, referred to as samples(M), and the set of omics it encompasses, denoted as omics(M). Intuitively, samples(M) exhibit similarity with one another specifically within the omics(M) context.
+
+#### Parameters
+
+**`n_clusters`** (Ignored)
+
+Ignored.
+
+**`num_repeats`** (int (default=15))
+
+Times the algorithm will be repeated in order to avoid suboptimal (local maximum) solutions. The best solution will be returned.
+
+**`similarity_mode`** (str (default='prob'))
+
+One of ['prob', 'corr']. If 'corr', the weighting scheme is computed basen on correlation; if 'prob', a probabilistic formulation is used.
+
+**`init_modules`** (dict (default=None))
+
+an optional module initialization for MONET. A dict mapping between module names to sample ids. All modules are initialized to cover all views. Set to None to use MONET's seed finding algorithm for initialization.
+
+**`iters`** (int (default=500))
+
+Maximal number of iterations.
+
+**`num_of_seeds`** (int (default=10))
+
+Number of seeds to create in MONET's module initialization algorithm.
+
+**`num_of_samples_in_seed`** (int (default=10))
+
+Number of samples to put in each seeds to create in MONET's module initialization algorithm.
+
+**`min_mod_size`** (int (default=10))
+
+Minimal size (number of samples) for a MONET module.
+
+**`max_samples_per_action`** (int (default=10))
+
+Maximal number of samples in a single MONET action (maximal number of samples added to a module or replaced between modules in a single action).
+
+**`percentile_remove_edge`** (int (default=None))
+
+Only edges with weight percentile above (for positive weights) or below (for negative weights) this percentile are kept in the graph. For example, percentile_remove_edge=90 keeps only the 10% edges with highest positive weight and lowest negative weight in the graph. one keeps all edges in the graph.
+
+**`random_state`** (int (default=None))
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`n_jobs`** (int (default=None))
+
+The number of jobs to run in parallel. None means 1 unless in a joblib.parallel_backend context. -1 means using all processors.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`glob_var_`** (dict)
+
+Module names to Module objects mapping. Every module instance includes its set of samples (under the "samples" attribute) and its set of views (the "views" attribute).
+
+**`total_weight_`** (float)
+
+Sum of the weights (similarity between samples within the module) of all modules.
+
+**`mod_graphs_`** (list of dataframes of shape (n_samples, n_samples))
+
+Graph of each modality.
+
+**`mod_views_`** (list of length n_mods.)
+
+Views used for each module.
+
+**`n_clusters_`** (int)
+
+Number of clusters.
+
+#### References
+
+<a id="reference-monetpaper"></a>
+
+- **monetpaper:** Rappoport N, Safra R, Shamir R (2020) MONET: Multi-omic module discovery by omic selection. PLoS Comput Biol 16(9): e1008182. https://doi.org/10.1371/journal.pcbi.1008182.
+<a id="reference-monetcode"></a>
+
+- **monetcode:** https://github.com/Shamir-Lab/MONET
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import MONET
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = MONET()
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different views.
+
+**`y`** (array-like, shape (n_samples,))
+
+Labels for each sample. Only used by supervised algorithms.
+
+#### Returns
+
+**`self`** (returns an instance of self.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different views.
+
+#### Returns
+
+**`labels`** (ndarray, shape (n_samples,))
+
+The predicted data.
+
+**Import:** `from imml.cluster import MRGCN`
+
+**Signature:** `MRGCN(n_clusters: int=8, Xs=None, k_num: int=10, learning_rate: float=0.001, reg2: float=1.0, reg3: float=1.0, random_state: int=None)`
+
+Multi-Reconstruction Graph Convolutional Network (MRGCN). [#mrgcnpaper](#reference-mrgcnpaper) [#mrgcncode](#reference-mrgcncode)
+
+MRGCN encodes and reconstructs data and similarity relationships from multiple sources simultaneously, consolidating them into a shared latent embedding space. Additionally, MRGCN utilizes an X matrix to represent the presence of missing modalities, effectively merging the processing of complete and incomplete multi-modal data within a single unified framework.
+
+Incomplete samples should be filled with 0.
+
+This class provides training, validation, testing, and prediction logic compatible with the [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`Xs`** (list of array-likes objects, default=None)
+
+Multi-modal dataset. It will be used to create the neural network architecture.
+
+**`k_num`** (int, default=10)
+
+Number of neighbors to use.
+
+**`learning_rate`** (float, default=1e-3)
+
+Learning rate.
+
+**`reg2`** (float, default=1.)
+
+Trade-off parameter to control the graph structure reconstruction.
+
+**`reg3`** (float, default=1.)
+
+Trade-off parameter to control the self-supervised learning mechanism.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness of KMeans. Use an int to make the randomness deterministic.
+
+#### Attributes
+
+**`kmeans_`** (KMeans object)
+
+Scikit-learn KMeans object.
+
+#### References
+
+<a id="reference-mrgcnpaper"></a>
+
+- **mrgcnpaper:** Bo Yang, Yan Yang, Meng Wang, Xueping Su, MRGCN: cancer subtyping with multi-reconstruction graph convolutional network using full and partial multi-omics dataset, Bioinformatics, Volume 39, Issue 6, June 2023, btad353, https://doi.org/10.1093/bioinformatics/btad353
+<a id="reference-mrgcncode"></a>
+
+- **mrgcncode:** https://github.com/Polytech-bioinf/MRGCN
+
+#### See Also
+
+- `imml.load.MRGCNDataset`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import torch
+>>> from imml.cluster import MRGCN
+>>> from lightning import Trainer
+>>> from torch.utils.data import DataLoader
+>>> from imml.load import MRGCNDataset
+>>> Xs = [torch.from_numpy(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> train_data = MRGCNDataset(Xs=Xs)
+>>> train_dataloader = DataLoader(dataset=train_data)
+>>> trainer = Trainer(max_epochs=2, logger=False, enable_checkpointing=False)
+>>> estimator = MRGCN(Xs=Xs, n_clusters=2)
+>>> trainer.fit(estimator, train_dataloader)
+>>> labels = trainer.predict(estimator, train_dataloader)[0]
+```
+
+### `configure_optimizers()`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `training_step(batch, batch_idx=None)`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `validation_step(batch, batch_idx=None)`
+
+Method required for validating using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `test_step(batch, batch_idx=None)`
+
+Method required for testing using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `predict_step(batch, batch_idx=None)`
+
+Method required for predicting using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+### `on_fit_end()`
+
+Method required for training using [Lightning Trainer](https://lightning.ai/docs/pytorch/stable/common/trainer.html).
+
+**Import:** `from imml.cluster import NEMO`
+
+**Signature:** `NEMO(n_clusters: Union[int, list]=8, num_neighbors=None, num_neighbors_ratio: int=6, metric='sqeuclidean', random_state: int=None, engine: str='python', verbose=False)`
+
+NEighborhood based Multi-Omics clustering (NEMO). [#nemopaper](#reference-nemopaper) [#nemocode](#reference-nemocode)
+
+NEMO is a method used for clustering data from multiple modalities sources. This algorithm operates through three main stages. Initially, it constructs a similarity matrix for each modality that represents the similarities between different samples. Then, it merges these individual modality matrices into a unified one, combining the information from all modalities. Finally, the algorithm performs the actual clustering process on this integrated network, grouping similar samples together based on their multi-modal data patterns.
+
+#### Parameters
+
+**`n_clusters`** (int or list-of-int)
+
+The number of clusters to generate. If it is a list, the number of clusters will be estimated by the algorithm with this range of number of clusters to choose between.
+
+**`num_neighbors`** (list or int, default=None)
+
+The number of neighbors to use for each modality. It can either be a number, a list of numbers or None. If it is a number, this is the number of neighbors used for all modalities. If this is a list, the number of neighbors are taken for each modality from that list. If it is None, each modality chooses the number of neighbors to be the number of samples divided by num_neighbors_ratio.
+
+**`num_neighbors_ratio`** (int, default=6)
+
+The number of clusters to generate. If it is not provided, it will be estimated by the algorithm.
+
+**`metric`** (str or list-of-str, default="sqeuclidean")
+
+Distance metric to compute. Must be one of available metrics in :py:func`scipy.spatial.distance.pdist`. If multiple arrays a provided an equal number of metrics may be supplied.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. Must be one of ["python", "r"].
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+The final representation of the data to be used as input for the clustering step.
+
+**`n_clusters_`** (int)
+
+Final number of clusters.
+
+**`num_neighbors_`** (int)
+
+Final number of neighbors.
+
+**`affinity_matrix_`** (np.array (n_samples, n_samples))
+
+Affinity matrix.
+
+#### References
+
+<a id="reference-nemopaper"></a>
+
+- **nemopaper:** Rappoport Nimrod, Shamir Ron. NEMO: Cancer subtyping by integration of partial multi-omic data. Bioinformatics. 2019;35(18):3348–3356. doi: 10.1093/bioinformatics/btz058.
+<a id="reference-nemocode"></a>
+
+- **nemocode:** https://github.com/Shamir-Lab/NEMO
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import NEMO
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = NEMO(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import OMVC`
+
+**Signature:** `OMVC(n_clusters: int=8, max_iter: int=200, tol: float=0.0001, decay: float=1, block_size: int=50, n_pass: int=1, random_state: int=None, engine: str='octave', verbose=False, clean_space: bool=True)`
+
+Online Multi-View Clustering (OMVC). [#omvcpaper](#reference-omvcpaper) [#omvccode](#reference-omvccode)
+
+OMVC aims to learn latent feature matrices for all views while driving them towards a consensus. To enhance the robustness of these learned matrices, it incorporates lasso regularization. Additionally, to mitigate the impact of incomplete data, it introduces dynamic weight adjustment.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`max_iter`** (int, default=3)
+
+Maximum number of iterations.
+
+**`tol`** (float, default=1e-4)
+
+Tolerance of the stopping condition.
+
+**`block_size`** (int, default=50)
+
+Size of the chunk.
+
+**`n_pass`** (int, default=1)
+
+Number of passes.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='octave')
+
+Engine to use for computing the model. Current options are 'octave'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Common consensus, latent feature matrix across all the views to be used as input for the KMeans clustering step.
+
+**`U_`** (list of n_mods array-like of shape (n_samples, n_clusters))
+
+Basis matrix.
+
+**`V_`** (list of n_mods array-like of shape (n_features_i, n_clusters))
+
+Latent feature matrix.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-omvcpaper"></a>
+
+- **omvcpaper:** W. Shao, L. He, C. -t. Lu and P. S. Yu, "Online multi-view clustering with incomplete views," 2016 IEEE International Conference on Big Data (Big Data), Washington, DC, USA, 2016, pp. 1012-1017, doi: 10.1109/BigData.2016.7840701.
+<a id="reference-omvccode"></a>
+
+- **omvccode:** https://github.com/software-shao/online-multiview-clustering-with-incomplete-view
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import OMVC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = OMVC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import OPIMC`
+
+**Signature:** `OPIMC(n_clusters: int=8, alpha: float=10, num_passes: int=1, max_iter: int=30, tol: float=1e-06, batch_size: int=250, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+One-Pass Incomplete Multi-View Clustering (OPIMC). [#opimcpaper1](#reference-opimcpaper1) [#opimcpaper2](#reference-opimcpaper2) [#opimccode](#reference-opimccode)
+
+OPIMC deals with large scale incomplete multi-view clustering problem by considering the instance missing information with the help of regularized matrix factorization and weighted matrix factorization.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`alpha`** (float, default=10)
+
+Nonnegative parameter.
+
+**`max_iter`** (int, default=30)
+
+Maximum number of iterations.
+
+**`tol`** (float, default=1e-6)
+
+Tolerance of the stopping condition.
+
+**`batch_size`** (int, default=250)
+
+Size of the chunk.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. Current options are 'python' or 'octave'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+#### References
+
+<a id="reference-opimcpaper1"></a>
+
+- **opimcpaper1:** Hu, M., & Chen, S. (2019). One-Pass Incomplete Multi-View Clustering. Proceedings of the AAAI Conference on Artificial Intelligence, 33(01), 3838-3845. https://doi.org/10.1609/aaai.v33i01.33013838.
+<a id="reference-opimcpaper2"></a>
+
+- **opimcpaper2:** Jie Wen, Zheng Zhang, Lunke Fei, Bob Zhang, Yong Xu, Zhao Zhang, Jinxing Li, A Survey on Incomplete Multi-view Clustering, IEEE TRANSACTIONS ON SYSTEMS, MAN, AND CYBERNETICS: SYSTEMS, 2022.
+<a id="reference-opimccode"></a>
+
+- **opimccode:** https://github.com/software-shao/online-multiview-clustering-with-incomplete-view
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import OPIMC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = OPIMC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import OSLFIMVC`
+
+**Signature:** `OSLFIMVC(n_clusters: int=8, kernel: callable=kernels.Sum(kernels.DotProduct(), kernels.WhiteKernel()), lambda_reg: float=1.0, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+One-Stage Incomplete Multi-View Clustering via Late Fusion (OS-LF-IMVC). [#oslfimvcpaper](#reference-oslfimvcpaper) [#oslfimvccode](#reference-oslfimvccode)
+
+OS-LF-IMVC integrates the processes of imputing incomplete views and clustering into a cohesive optimization procedure. This approach enables the direct utilization of the learned consensus partition matrix to enhance the final clustering task.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`kernel`** (callable, default=kernels.Sum(kernels.DotProduct(), kernels.WhiteKernel()))
+
+Specifies the kernel type to be used in the algorithm.
+
+**`lambda_reg`** (float, default=1.)
+
+Regularization parameter. The algorithm demonstrated stable performance across a wide range of this hyperparameter.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. Current options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (np.array)
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`WP_`** (array-like of shape (n_clusters, n_clusters, n_mods))
+
+p-th permutation matrix.
+
+**`C_`** (array-like of shape (n_clusters, n_clusters))
+
+Centroids.
+
+**`beta_`** (array-like of shape (n_mods,))
+
+Adaptive weights of clustering matrices.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-oslfimvcpaper"></a>
+
+- **oslfimvcpaper:** Yi Zhang, Xinwang Liu, Siwei Wang, Jiyuan Liu, Sisi Dai, and En Zhu. 2021. One-Stage Incomplete Multi-view Clustering via Late Fusion. In Proceedings of the 29th ACM International Conference on Multimedia (MM '21). Association for Computing Machinery, New York, NY, USA, 2717–2725. https://doi.org/10.1145/3474085.3475204.
+<a id="reference-oslfimvccode"></a>
+
+- **oslfimvccode:** https://github.com/ethan-yizhang/OSLF-IMVC
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import OSLFIMVC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = OSLFIMVC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import PIMVC`
+
+**Signature:** `PIMVC(n_clusters: int=8, dele: float=0.1, lamb: int=100000, beta: int=1, k: int=3, neighbor_mode: str='knn', weight_mode: str='binary', max_iter: int=100, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Projective Incomplete Multi-View Clustering (PIMVC). [#pimvcpaper](#reference-pimvcpaper) [#pimvccode](#reference-pimvccode)
+
+The objective of PIMVC is to simultaneously discover the projection matrix for each modality and establish a unified feature representation shared across incomplete multiple views, facilitating clustering. Essentially, PIMVC transforms the traditional multi-modality matrix factorization model into a multi-modality projection learning model. By consolidating various modality-specific objective losses into a cohesive subspace of equal dimensions, it adeptly handles the challenge where a single modality might overly influence consensus representation learning due to imbalanced information across views stemming from diverse dimensions. Furthermore, to capture the data geometric structure, PIMVC incorporates a penalty term for graph regularization.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`dele`** (float, default=0.1)
+
+nonnegative.
+
+**`lamb`** (float, default=100000)
+
+Penalty parameters. Should be greather than 0.
+
+**`beta`** (float, default=1)
+
+Trade-off parameter.
+
+**`k`** (int, default=3)
+
+Parameter k of KNN graph.
+
+**`neighbor_mode`** (str, default='knn')
+
+Indicates how to construct the graph. Options are 'knn' (default), and 'supervised'.
+
+**`weight_mode`** (str, default='binary')
+
+Indicates how to assign weights for each edge in the graph. Options are 'binary' (default), 'cosine' and 'heatkernel'.
+
+**`max_iter`** (int, default=100)
+
+Maximum number of iterations.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. Options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-pimvcpaper"></a>
+
+- **pimvcpaper:** S. Deng, J. Wen, C. Liu, K. Yan, G. Xu and Y. Xu, "Projective Incomplete Multi-View Clustering," in IEEE Transactions on Neural Networks and Learning Systems, doi: 10.1109/TNNLS.2023.3242473.
+<a id="reference-pimvccode"></a>
+
+- **pimvccode:** https://github.com/Dshijie/PIMVC
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import PIMVC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = PIMVC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import SIMCADC`
+
+**Signature:** `SIMCADC(n_clusters: int=8, lambda_parameter: float=1, n_anchors: int=None, beta: float=1, gamma: float=1, eps: float=1e-25, max_iter: int=30, random_state: int=None, engine: str='python', verbose=False, clean_space: bool=True)`
+
+Scalable Incomplete Multiview Clustering with Adaptive Data Completion (SIMC-ADC). [#simcadcpaper](#reference-simcadcpaper) [#simcadccode](#reference-simcadccode)
+
+The SIMC-ADC algorithm captures the complementary information from different views by building a view-specific anchor graph. The anchor graph construction and a structure alignment are jointly optimized to enhance clustering quality.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate.
+
+**`lambda_parameter`** (float, default=1)
+
+Balance the influence between anchor graph generation and alignment term.
+
+**`n_anchors`** (int, default=None)
+
+Number of anchors. If None, use n_clusters.
+
+**`beta`** (float, default=1)
+
+Balance the influence between anchor graph generation and alignment term.
+
+**`gamma`** (float, default=1)
+
+Balance the influence between anchor graph generation and alignment term.
+
+**`max_iter`** (int, default=50)
+
+Maximum number of iterations.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`engine`** (str, default=python)
+
+Engine to use for computing the model. Current options are 'octave' or 'python'.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`clean_space`** (bool, default=True)
+
+If engine is 'octave' and clean_space is True, the session will be closed after fitting the model.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+Consensus clustering matrix to be used as input for the KMeans clustering step.
+
+**`V_`** (array-like of shape (n_clusters, n_clusters))
+
+Commont latent feature matrix.
+
+**`A_`** (array-like of shape (n_clusters, n_clusters))
+
+Learned anchors.
+
+**`Z_`** (array-like of shape (n_clusters, n_samples))
+
+modality-specific anchor graph.
+
+**`loss_`** (array-like of shape (n_iter\_,))
+
+Values of the loss function.
+
+**`n_iter_`** (int)
+
+Number of iterations.
+
+#### References
+
+<a id="reference-simcadcpaper"></a>
+
+- **simcadcpaper:** He, W.-J., Zhang, Z., & Wei, Y. (2023). Scalable incomplete multi-view clustering with adaptive data completion. Information Sciences, 649, 119562. doi:10.1016/j.ins.2023.119562.
+<a id="reference-simcadccode"></a>
+
+- **simcadccode:** https://github.com/DarrenZZhang/INS23-SIMC_ADC
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import SIMCADC
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = SIMCADC(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (Fitted estimator.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`labels`** (ndarray of shape (n_samples,))
+
+Index of the cluster each sample belongs to.
+
+**Import:** `from imml.cluster import SUMO`
+
+**Signature:** `SUMO(n_clusters: int=8, method: Union[str, list]=None, missing: list=None, neighbours: float=0.1, alpha: float=0.5, sparsity: list=None, repetitions: int=60, cluster_method: str='max_value', max_iter: int=500, tol: float=1e-05, subsample: float=0.05, calc_cost: int=20, h_init: int=None, rep: int=5, random_state: int=None, verbose: bool=False, n_jobs: int=1)`
+
+Subtyping Tool for Multi-Omic Data (SUMO). [#sumopaper1](#reference-sumopaper1) [#sumocode](#reference-sumocode)
+
+SUMO, originally designed for molecular subtyping in multi-omics datasets, utilizes a state-of-the-art nonnegative matrix factorization (NMF) algorithm to identify clusters of samples with similar characteristics.
+
+The authors strongly suggest removing features and samples with a large fraction of missing values (>10%); log transform or a variant stabilizing transform when using count data as input; and standardize each input feature. For more information, read the sumo's documentation: https://python-sumo.readthedocs.io/en/latest/index.html.
+
+#### Parameters
+
+**`n_clusters`** (int, default=8)
+
+The number of clusters to generate. If it is not provided, it will use the default one from the algorithm.
+
+**`method`** (str or list of str, default='euclidean')
+
+either one method of sample-sample similarity calculation, or list of methods for every modality (available methods: ['euclidean', 'cosine', 'pearson', 'spearman']).
+
+**`missing`** (float or list of float, default=[0.1])
+
+acceptable fraction of available values for assessment of distance/similarity between pairs of samples - either one value or list for every modality.
+
+**`neighbours`** (float, default=0.1)
+
+fraction of nearest neighbours to use for sample similarity calculation using Euclidean distance similarity.
+
+**`alpha`** (float, default=0.5)
+
+hypherparameter of RBF similarity kernel, for Euclidean distance similarity.
+
+**`sparsity`** (float or list of float, default=[0.1])
+
+either one value or list of sparsity penalty values for H matrix (sumo will try different values and select the best results).
+
+**`repetitions`** (int, default=60)
+
+Number of repetitions.
+
+**`cluster_method`** (str, default="max_value")
+
+Method of cluster extraction. Options are 'max_value' or'spectral'.
+
+**`max_iter`** (int, default=500)
+
+Maximum number of iterations for factorization.
+
+**`tol`** (float, default=1e-5)
+
+If objective cost function value fluctuation is smaller than this value, stop iterations before reaching max_iter.
+
+**`subsample`** (float, default=0.05)
+
+Fraction of samples randomly removed from each run, cannot be greater than 0.5.
+
+**`calc_cost`** (int, default=20)
+
+Number of steps between every calculation of objective cost function.
+
+**`h_init`** (int, default=None)
+
+index of adjacency matrix to use for H matrix initialization (by default using average adjacency).
+
+**`rep`** (int, default=5)
+
+number of times consensus matrix is created for the purpose of assessing clustering quality.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`n_jobs`** (int, default=1)
+
+Number of threads to run in parallel.
+
+#### Attributes
+
+**`labels_`** (array-like of shape (n_samples,))
+
+Labels of each point in training data.
+
+**`embedding_`** (array-like of shape (n_samples, n_clusters))
+
+The final spectral representation of the data to be used as input for the KMeans clustering step.
+
+**`graph_`** (MultiplexNet)
+
+Multi-modal graph.
+
+**`nmf_`** (UnsupervisedSumoNMF)
+
+The nonnegative matrix factorization (NMF) object.
+
+**`similarity_`** (dict of length n_mods, with mods as keys and an array-like of shape (n_samples,n_samples) as values.)
+
+List of adjacency matrix.
+
+**`cophenet_list_`** (ndarray of shape (rep,).)
+
+Object created by SUMO
+
+**`pac_list_`** (ndarray of shape (rep,).)
+
+Object created by SUMO
+
+#### References
+
+<a id="reference-sumopaper1"></a>
+
+- **sumopaper1:** Sienkiewicz, K., Chen, J., Chatrath, A., Lawson, J. T., Sheffield, N. C., Zhang, L., & Ratan, A. (2022). Detecting molecular subtypes from multi-omics datasets using SUMO. In Cell Reports Methods (Vol. 2, Issue 1, p. 100152). Elsevier BV. https://doi.org/10.1016/j.crmeth.2021.100152
+<a id="reference-sumocode"></a>
+
+- **sumocode:** https://github.com/ratan-lab/sumo/tree/master
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.cluster import SUMO
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> estimator = SUMO(n_clusters = 2)
+>>> labels = estimator.fit_predict(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (returns an instance of self.)
+
+### `fit_predict(Xs, y=None)`
+
+Fit the model and return clustering results. Convenience method; equivalent to calling fit(X) followed by predict(X).
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`labels`** (ndarray, shape (n_samples,))
+
+The predicted data.

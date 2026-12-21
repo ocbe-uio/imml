@@ -1,0 +1,516 @@
+---
+title: "Decomposition"
+description: "iMML Decomposition"
+---
+
+## Data Fusion by Matrix Factorization (DFMF)
+
+**Import:** `from imml.decomposition import DFMF`
+
+**Signature:** `DFMF(n_components: int=10, max_iter: int=100, init_type: Union[str, list]='random_c', n_run: int=1, stopping=None, stopping_system=None, verbose=0, compute_err=False, callback=None, random_state: int=None, n_jobs=1, fill_value=0)`
+
+Data Fusion by Matrix Factorization (DFMF). [#dfmfpaper](#reference-dfmfpaper) [#dfmfcode](#reference-dfmfcode)
+
+DMFM is a data fusion approach with penalized matrix tri-factorization (DFMF) that simultaneously factorizes data matrices to reveal hidden associations.
+
+This method can deal with both block- and single-wise missing.
+
+#### Parameters
+
+**`n_components`** (int, default=10)
+
+Number of components to keep.
+
+**`max_iter`** (int, default=100)
+
+Maximum number of iterations to perform.
+
+**`init_type`** (str or list of str, default='random_c')
+
+The algorithm to initialize latent matrix factors. Options are 'random', 'random_c' and 'random_vcol'. It can be a list, each item being for fit and transform, respectively.
+
+**`n_run`** (int, default=1)
+
+Number of components to keep.
+
+**`stopping`** (tuple (target_matrix, eps), default=None)
+
+Terminate iteration if the reconstruction error of target matrix improves by less than eps.
+
+**`stopping_system`** (float, default=None)
+
+Terminate iteration if the reconstruction error of the fused system improves by less than eps. compute_err is to True to compute the error of the fused system.
+
+**`compute_err`** (bool, default=False)
+
+Compute the reconstruction error of every relation matrix if True.
+
+**`callback`** (callable, default=None)
+
+An optional user-supplied function to call after each iteration. Called as callback(G, S, cur_iter), where S and G are current latent estimates.
+
+**`fill_value`** (float, default=0)
+
+Value to use to initially fill missing values.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`n_jobs`** (int, default=None)
+
+Number of jobs to run in parallel. None means 1 unless in a joblib.parallel_backend context. -1 means using all processors.
+
+#### Attributes
+
+**`fuser_`** (Dfmf object)
+
+Model.
+
+**`transformer_`** (DfmfTransform object)
+
+Object for transforming unseen data.
+
+**`t_`** (fusion.ObjectType)
+
+**`ts_`** (list of fusion.ObjectType)
+
+#### References
+
+<a id="reference-dfmfpaper"></a>
+
+- **dfmfpaper:** M. Žitnik and B. Zupan, "Data Fusion by Matrix Factorization," in IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 37, no. 1, pp. 41-53, 1 Jan. 2015, doi: 10.1109/TPAMI.2014.2343973.
+<a id="reference-dfmfcode"></a>
+
+- **dfmfcode:** https://github.com/mims-harvard/scikit-fusion/tree/master
+
+#### See Also
+
+- `imml.impute.DFMFImputer`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.decomposition import DFMF
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> transformer = DFMF(n_components = 5)
+>>> transformed_Xs = transformer.fit_transform(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (returns an instance of self.)
+
+### `transform(Xs)`
+
+Project data into the learned space.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`transformed_Xs`** (list of array-likes objects, shape (n_samples, n_components))
+
+The projected data.
+
+**Import:** `from imml.decomposition import JNMF`
+
+**Signature:** `JNMF(n_components: int=10, init_W=None, init_V=None, init_H=None, l1_W: float=1e-10, l1_V: float=1e-10, l1_H: float=1e-10, l2_W: float=1e-10, l2_V: float=1e-10, l2_H: float=1e-10, weights=None, beta_loss: str='Frobenius', p: float=1.0, tol: float=1e-10, max_iter: int=100, verbose=0, random_state: int=None, engine: str='python')`
+
+Joint Non-Negative Matrix Factorization (JNMF). [#jnmfpaper1](#reference-jnmfpaper1) [#jnmfpaper2](#reference-jnmfpaper2) [#jnmfcode1](#reference-jnmfcode1) [#jnmfcode2](#reference-jnmfcode2)
+
+JNMF decompose the matrices to low-dimensional factor matrices.
+
+It can deal with both modality- and feature-wise missing.
+
+#### Parameters
+
+**`n_components`** (int, default=10)
+
+Number of components to keep.
+
+**`init_W`** (array-like, default=None)
+
+The initial values of factor matrix W, which has n_samples-rows and n_components-columns.
+
+**`init_V`** (array-like, default=None)
+
+A list containing the initial values of multiple factor matrices.
+
+**`init_H`** (array-like, default=None)
+
+A list containing the initial values of multiple factor matrices.
+
+**`l1_W`** (float, default=1e-10)
+
+Paramter for L1 regularitation. This also works as small positive constant to prevent division by zero, so should be set as 0.
+
+**`l1_V`** (float, default=1e-10)
+
+Paramter for L1 regularitation. This also works as small positive constant to prevent division by zero, so should be set as 0.
+
+**`l1_H`** (float, default=1e-10)
+
+Paramter for L1 regularitation. This also works as small positive constant to prevent division by zero, so should be set as 0.
+
+**`l2_W`** (float, default=1e-10)
+
+Parameter for L2 regularitation.
+
+**`l2_V`** (float, default=1e-10)
+
+Parameter for L2 regularitation.
+
+**`l2_H`** (float, default=1e-10)
+
+Parameter for L2 regularitation.
+
+**`weights`** (list, default=None)
+
+Weight vector.
+
+**`beta_loss`** (int, default='Frobenius')
+
+One of ["Frobenius", "KL", "IS", "PLTF"].
+
+**`p`** (float, default=1.0)
+
+The parameter of Probabilistic Latent Tensor Factorization. Only used when beta_loss="PLTF".
+
+**`tol`** (float, default=1e-10)
+
+Tolerance of the stopping condition.
+
+**`max_iter`** (int, default=100)
+
+Maximum number of iterations to perform.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+**`engine`** (str, default='python')
+
+Engine to use for computing the model. One of `["r", "python"]`.
+
+#### Attributes
+
+**`H_`** (list of n_mods array-likes objects of shape (n_features_i, n_components))
+
+List of specific factorization matrix.
+
+**`V_`** (list of n_mods array-likes objects of shape (n_samples, n_components))
+
+List of specific factorization matrix.
+
+**`reconstruction_err_`** (list of float)
+
+Beta-divergence between the training data X and the reconstructed data WH from the fitted model.
+
+**`observed_reconstruction_err_`** (list of float)
+
+Beta-divergence between the observed values and the reconstructed data WH from the fitted model.
+
+**`missing_reconstruction_err_`** (list of float)
+
+Beta-divergence between the missing values and the reconstructed data WH from the fitted model.
+
+**`relchange_`** (list of float)
+
+The relative change of the error.
+
+#### References
+
+<a id="reference-jnmfpaper1"></a>
+
+- **jnmfpaper1:** Tsuyuzaki et al., (2023). nnTensor: An R package for non-negative matrix/tensor decomposition. Journal of Open Source Software, 8(84), 5015, https://doi.org/10.21105/joss.05015
+<a id="reference-jnmfpaper2"></a>
+
+- **jnmfpaper2:** Zi Yang, et al. (2016) A non-negative matrix factorization method for detecting modules in heterogeneous omics multi-modal data, Bioinformatics 32(1), 1-8.
+<a id="reference-jnmfcode1"></a>
+
+- **jnmfcode1:** https://cran.r-project.org/web/packages/nnTensor/vignettes/nnTensor-2.html
+<a id="reference-jnmfcode2"></a>
+
+- **jnmfcode2:** https://github.com/rikenbit/nnTensor
+
+#### See Also
+
+- `imml.impute.JNMFImputer`
+- `imml.feature_selection.JNMFFeatureSelector`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.decomposition import JNMF
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).uniform(size=(20, 10))) for i in range(3)]
+>>> transformer = JNMF(n_components = 5)
+>>> transformed_Xs = transformer.fit_transform(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (returns an instance of self.)
+
+### `transform(Xs)`
+
+Project data into the learned space.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+#### Returns
+
+**`transformed_X`** (array-like of shape (n_samples, n_components))
+
+The shared factor matrix W for the input data.
+
+### `fit_transform(Xs, y=None, **fit_params)`
+
+Fit to data, then transform it.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+**`fit_params`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`transformed_X`** (array-like of shape (n_samples, n_components))
+
+The shared factor matrix W.
+
+**Import:** `from imml.decomposition import MOFA`
+
+**Signature:** `MOFA(n_components: int=10, impute: bool=True, data_options: dict=None, data_matrix: dict=None, model_options: dict=None, train_options: dict=None, stochastic_options: dict=None, covariates: dict=None, smooth_options: dict=None, random_state: int=None, verbose=False)`
+
+Multi-Omics Factor Analysis (MOFA). [#mofapaper1](#reference-mofapaper1) [#mofapaper2](#reference-mofapaper2) [#mofacode](#reference-mofacode)
+
+MOFA is a factor analysis model that provides a general framework for the integration of (originally, multi-omic data sets) incomplete multi-modal datasets, in an unsupervised fashion. Intuitively, MOFA can be viewed as a versatile and statistically rigorous generalization of principal component analysis to multi-modal data. Given several data matrices with measurements of multiple data types on the same or on overlapping sets of samples, MOFA infers an interpretable low-dimensional representation in terms of a few latent factors.
+
+It can deal with both modality- and feature-wise missing.
+
+#### Parameters
+
+**`n_components`** (int, default=10)
+
+Number of components to keep.
+
+**`impute`** (bool, default=True)
+
+True if missing values should be imputed.
+
+**`data_options`** (dict, default=None)
+
+Data processing options, such as scale_views and scale_groups.
+
+**`data_matrix`** (dict, default=None)
+
+Keys such as likelihoods, view_names, etc.
+
+**`model_options`** (dict, default=None)
+
+Model options, such as ard_factors or ard_weights.
+
+**`train_options`** (dict, default=None)
+
+Keys such as iter, tolerance.
+
+**`stochastic_options`** (dict, default=None)
+
+Stochastic variational inference options, such as learning rate or batch size.
+
+**`covariates`** (dict, default=None)
+
+Slot to store sample covariate for training in MEFISTO. Keys are sample_cov and covariates_names.
+
+**`smooth_options`** (dict, default=None)
+
+options for smooth inference, such as scale_cov or model_groups.
+
+**`random_state`** (int, default=None)
+
+Determines the randomness. Use an int to make the randomness deterministic.
+
+**`verbose`** (bool, default=False)
+
+Verbosity mode.
+
+#### Attributes
+
+**`mofa_`** (mofa object)
+
+Entry point as the original library. This can be used for data analysis and explainability.
+
+**`factors_`** (array-like of shape (n_samples, n_components))
+
+Factors computed by the model.
+
+**`weights_`** (list of n_mods array-likes objects of shape (n_features_i, n_components))
+
+Weights of the MOFA model.
+
+#### References
+
+<a id="reference-mofapaper1"></a>
+
+- **mofapaper1:** Argelaguet R, Velten B, Arnol D, Dietrich S, Zenz T, Marioni JC, Buettner F, Huber W, Stegle O (2018). “Multi‐Omics Factor Analysis—a framework for unsupervised integration of multi‐omics data sets.” Molecular Systems Biology, 14. doi:10.15252/msb.20178124.
+<a id="reference-mofapaper2"></a>
+
+- **mofapaper2:** Argelaguet R, Arnol D, Bredikhin D, Deloro Y, Velten B, Marioni JC, Stegle O (2020). “MOFA+: a statistical framework for comprehensive integration of multi-modal single-cell data.” Genome Biology, 21. doi:10.1186/s13059-020-02015-1.
+<a id="reference-mofacode"></a>
+
+- **mofacode:** https://biofam.github.io/MOFA2/index.html
+
+#### See Also
+
+- `imml.impute.MOFAImputer`
+
+#### Example
+
+```pycon
+>>> import numpy as np
+>>> import pandas as pd
+>>> from imml.decomposition import MOFA
+>>> Xs = [pd.DataFrame(np.random.default_rng(42).random((20, 10))) for i in range(3)]
+>>> transformer = MOFA(n_components = 5)
+>>> transformed_Xs = transformer.fit_transform(Xs)
+```
+
+### `fit(Xs, y=None)`
+
+Fit the transformer to the input data.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples, n_features_i)
+
+A list of different modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`self`** (returns an instance of self.)
+
+### `transform(Xs)`
+
+Project data into the learned space.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different data modalities.
+
+#### Returns
+
+**`transformed_Xs`** (list of n_mods array-likes objects of shape (n_samples, n_components))
+
+The projected data.
+
+### `fit_transform(Xs, y=None, **fit_params)`
+
+Fit to data, then transform it.
+
+#### Parameters
+
+**`Xs`** (list of array-likes objects)
+
+- Xs length: n_mods
+- Xs[i] shape: (n_samples_i, n_features_i)
+
+A list of different data modalities.
+
+**`y`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+**`fit_params`** (Ignored)
+
+Not used, present here for API consistency by convention.
+
+#### Returns
+
+**`transformed_X`** (array-likes objects of shape (n_samples, n_components))
+
+The projected data.

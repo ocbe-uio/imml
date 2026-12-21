@@ -1,14 +1,64 @@
 {
   "$schema": "https://context7.com/schema/docs7.json",
-  "name": "My docs",
+  "name": "iMML Documentation",
   "colors": {
     "primary": "#16A34A"
   },
   "navigation": {
     "groups": [
       {
-        "group": "Guide",
-        "pages": ["index"]
+        "group": "Start here",
+        "pages": [
+          "index",
+          "docs7/main/overview",
+          "docs7/main/installation",
+          "docs7/main/alg_guidelines"
+        ]
+      },
+      {
+        "group": "Tutorials",
+        "pages": [
+          "docs7/auto_tutorials/index",
+          "docs7/auto_tutorials/fuse_multi_modal_representations",
+          "docs7/auto_tutorials/multi_modal_data_statistics",
+          "docs7/auto_tutorials/generate_missing_modalities",
+          "docs7/auto_tutorials/survival_analysis_multisurv",
+          "docs7/auto_tutorials/cluster_incomplete_mmd",
+          "docs7/auto_tutorials/impute_multi_modal_data",
+          "docs7/auto_tutorials/classify_incomplete_vision_language",
+          "docs7/auto_tutorials/select_and_extract_features"
+        ]
+      },
+      {
+        "group": "API reference",
+        "pages": [
+          "docs7/main/modules/imml",
+          "docs7/main/modules/ampute",
+          "docs7/main/modules/classify",
+          "docs7/main/modules/cluster",
+          "docs7/main/modules/decomposition",
+          "docs7/main/modules/explore",
+          "docs7/main/modules/feature_selection",
+          "docs7/main/modules/fuse",
+          "docs7/main/modules/impute",
+          "docs7/main/modules/load",
+          "docs7/main/modules/model_selection",
+          "docs7/main/modules/preprocessing",
+          "docs7/main/modules/statistics",
+          "docs7/main/modules/survival",
+          "docs7/main/modules/utils",
+          "docs7/main/modules/visualize"
+        ]
+      },
+      {
+        "group": "Project",
+        "pages": [
+          "docs7/main/citation",
+          "docs7/development/contributing",
+          "docs7/development/roadmap",
+          "docs7/development/changelog",
+          "docs7/development/license"
+        ]
       }
     ]
   }
