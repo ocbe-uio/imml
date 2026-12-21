@@ -1,0 +1,395 @@
+---
+title: "Changelog"
+description: "iMML Changelog"
+---
+
+Change tags (adopted from
+[Scikit-learn](https://scikit-learn.org/stable/) and
+[mvlearn](https://mvlearn.github.io/)):
+
+- `[Major Feature]` : something big that you
+  couldn’t do before.
+- `[Feature]` : something that you couldn’t
+  do before.
+- `[Efficiency]` : an existing feature now may
+  not require as much computation or memory.
+- `[Enhancement]` : a miscellaneous minor
+  improvement.
+- `[Fix]` : something that previously didn’t
+  work as documentated – or according to reasonable expectations –
+  should now work.
+- `[API]` : you will need to change your
+  code to have the same effect in the future; or a feature will be
+  removed in the future.
+
+## Version 0.8.0
+
+December 15, 2026
+
+Updates in this release:
+
+- `[Major Feature]` We have added an AI
+  policy to support the use of AI tools.
+- `[Major Feature]` We have added the
+  llms.txt and llms-full.txt files to make the framework readable for AI
+  agents.
+
+### `imml.ampute`
+
+- `[Feature]` `imml.ampute.Amputer` now
+  supports value-dependent MNAR grouping with `factor="x"` (standardized
+  features reduced by PCA) or `factor="y"` (one-dimensional outcomes).
+  The default `factor=None` preserves the existing random MNAR behavior.
+- `[Feature]` Added `noise_ratio` for
+  factor-based MNAR to reassign a fraction of samples to another group's
+  missingness pattern while preserving the requested incomplete-sample
+  count when feasible.
+
+### `imml.impute`
+
+- `[Fix]` `imml.impute.MOFAImputer` and
+  `imml.impute.DFMFImputer` now fill missing values for DataFrames with
+  a non-default index; previously they returned the missing values
+  unfilled.
+- `[Fix]` `imml.impute.JNMFImputer` with
+  `filling=True` now works with numpy arrays.
+
+## Version 0.7.0
+
+October 30, 2026
+
+Updates in this release:
+
+### `imml.cluster`
+
+- `[Feature]` Added `imml.classify.PAPPS`,
+  an implementation of the PA-PPS classifier.
+
+### `imml.load`
+
+- `[Feature]` Added `imml.load.PAPPSDataset`
+  for PA-PPS training.
+
+## Version 0.6.1
+
+July 10, 2026
+
+Updates in this release:
+
+- `[Fix]` Fix some errors in CI for mac-os.
+
+### `imml.cluster`
+
+- `[Enhancement]` Python engine has been
+  implemented in `imml.cluster.IMSCAGL`.
+
+## Version 0.6.0
+
+July 07, 2026
+
+Updates in this release:
+
+- `[Major Feature]` We have created a new
+  module `imml.fuse` to combine encoded representations from multiple
+  modaliies.
+- `[Major Feature]` We have created a new
+  module `imml.survival` for time-to-event data.
+- `[Enhancement]` Tutorials for time-to-event
+  data analysis with incomplete multi-modal data and for showing fusion
+  strategies have been created.
+
+### `imml.cluster`
+
+- `[Feature]` `imml.preprocessing.MLMF` has
+  been implemented.
+
+### `imml.fuse`
+
+- `[Feature]` `imml.fuse.AttentionFusion`,
+  `imml.fuse.ConcatFusion`, `imml.fuse.EmbraceNet`,
+  `imml.fuse.MaxFusion`, `imml.fuse.MeanFusion`, and
+  `imml.fuse.SumFusion` have been implemented.
+
+### `imml.cluster`
+
+- `[Feature]` `imml.preprocessing.MLMF` has
+  been implemented.
+
+### `imml.preprocessing`
+
+- `[Feature]`
+  `imml.preprocessing.UMTransformer` has been implemented.
+- `[Enhancement]`
+  `imml.preprocessing.RemoveMissingSamplesByMod` now supports PyTorch
+  tensors.
+- `[Enhancement]`
+  `imml.preprocessing.RemoveIncomSamplesByMod` now supports PyTorch
+  tensors.
+
+### `imml.survival`
+
+- `[Feature]` `imml.survival.MultiSurv` has
+  been implemented.
+
+## Version 0.5.1
+
+June 13, 2026
+
+Updates in this release:
+
+- `[Fix]` Sphinx versions have been restricted
+  to \<9 for creating the documentation, as new versions do not work
+  well.
+- `[Efficiency]` : R dependency has been
+  removed for building the documentation.
+
+### `imml.cluster`
+
+- `[Enhancement]` Python engine has been
+  implemented in `imml.cluster.PIMVC`.
+
+### `imml.decomposition`
+
+- `[Enhancement]` Python engine has been
+  implemented in `imml.decomposition.JNMF`.
+
+### `imml.preprocessing`
+
+- `[Fix]`
+  `imml.preprocessing.select_complete_samples` and
+  `imml.preprocessing.select_incomplete_samples` can now also return
+  the y variable.
+
+### `imml.visualize`
+
+- `[Feature]` mod_names argument was added to
+  `imml.visualize.plot_combinations`.
+
+## Version 0.4.0
+
+June 5, 2026
+
+Updates in this release:
+
+### `imml.classify`
+
+- `[API]` Updated `imml.classify.RAGPT`
+  API for beter alignment with the framework.
+- `[Fix]` Better alignment with the original
+  implementation of `imml.classify.MUSE`.
+
+### `imml.load`
+
+- `[API]` Updated
+  `imml.load.RAGPTDataset` API for beter alignment with the framework.
+
+### `imml.retrieve`
+
+- `[API]` This module has been removed
+  due to none method meet the selection criteria `imml.retrieve`.
+
+## Version 0.3.1
+
+May 28, 2026
+
+Updates in this release:
+
+### `imml.classify`
+
+- `[Fix]` Fixed device when processing images
+  in `imml.classify.M3Care`.
+- `[Fix]` Better alignment with the original
+  implementation of `imml.classify.RAGPT`.
+
+### `imml.cluster`
+
+- `[Fix]` Fixed eigensolver to use `eigsh`
+  instead of `eigs` for symmetric kernel matrices in
+  `imml.cluster.EEIMVC`, ensuring equivalence with the original MATLAB
+  implementation.
+- `[Fix]` Fixed error in original Octave
+  implementation `imml.cluster.SIMCADC`.
+- `[Fix]` Revised Python translation in
+  `imml.cluster.LFIMVC`.
+- `[Fix]` Revised Python translation in
+  `imml.cluster.DAIMC`.
+- `[Fix]` Revised Python translation in
+  `imml.cluster.NEMO`.
+- `[API]` Block_size parameter changed
+  to batch_size in `imml.cluster.OPIMC`.
+
+### `imml.model_selection`
+
+- `[Fix]` Fixed default return_type parameter
+  in `imml.model_selection.MMSplitter`.
+
+### `imml.preprocessing`
+
+- `[Fix]` Fixed
+  `imml.preprocessing.select_complete_samples` and
+  `imml.preprocessing.select_incomplete_samples` when working with
+  string and object dtypes.
+- `[Fix]` Removed redundant mask calculation in
+  `imml.preprocessing.select_incomplete_samples`.
+
+## Version 0.3.0
+
+March 17, 2026
+
+Updates in this release:
+
+- `[Major Feature]` We have created a new
+  module `imml.model_selection` for evaluation strategies.
+- `[Enhancement]` We have added a "See also"
+  section to related classes.
+- `[Enhancement]` We have added a section to
+  link tutorials with classes.
+- `[Enhancement]`
+  iMML supports now Python 3.14.
+- `[API]` Matlab module and arguments
+  were replaced by Octave to better reflect their usage.
+- `[Efficiency]` Imports of optional modules
+  have been centralized.
+- `[API]` SimpleModImputer and
+  simple_mod_imputer were removed. You can use MMTransformer(transformer
+  = SimpleImputer()) instead.
+- `[Efficiency]` snfpy package was removed
+  from the requirements.
+
+### `imml.impute`
+
+- `[API]`
+  `imml.impute.SimpleModImputer` and `imml.impute.simple_mod_imputer`
+  was removed. You can use MMTransformer(transformer = SimpleImputer())
+  instead.
+
+### `imml.model_selection`
+
+- `[Feature]`
+  `imml.model_selection.MMSplitter` was added.
+- `[Feature]`
+  `imml.model_selection.train_test_mm_split` was added.
+
+### `imml.preprocessing`
+
+- `[API]`
+  `imml.preprocessing.Multi_Mod_Transformer` was renamed to
+  `imml.preprocessing.MMTransformer`.
+
+### `imml.statistics`
+
+- `[API]` `imml.statistics.pid` now
+  returns also the total information.
+
+### `imml.utils`
+
+- `[API]` `imml.utils.check_Xs` was
+  converted to `imml.utils.check_Xs_y`.
+
+### `imml.visualize`
+
+- `[Feature]` `imml.visualize.plot_summary`
+  was added.
+- `[Feature]`
+  `imml.visualize.plot_combinations` was added.
+
+## Version 0.2.0
+
+November 3, 2025
+
+Updates in this release:
+
+- `[Fix]` Corrected inheritance hierarchy in
+  clustering algorithms by replacing `ClassifierMixin` with the
+  appropriate `ClusterMixin` base class from
+  [Scikit-learn](https://scikit-learn.org/stable/).
+- `[Enhancement]` Improved code readability by
+  updating references to
+  [Lightning](https://lightning.ai/docs/pytorch/stable/starter/introduction.html)
+  package base classes to use their explicit class names instead of
+  generic references.
+- `[Enhancement]` Enhanced navigation in the
+  [algorithm selection
+  guide](https://imml.readthedocs.io/stable/main/alg_guidelines.html) by
+  adding direct hyperlinks from each algorithm to its corresponding
+  detailed documentation page, making it easier for users to explore
+  specific implementations.
+- `[Efficiency]` numba package was removed
+  from the requirements.
+
+### `imml.ampute`
+
+- `[Enhancement]` `imml.ampute.Amputer` Now
+  support lists and [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+- `[Enhancement]` `imml.ampute.RemoveMods`
+  Now support lists and [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+
+### `imml.classify`
+
+- `[Fix]` `imml.classify.MUSE` Fixed text
+  extractor load when using text modality.
+- `[Fix]` `imml.classify.M3Care` Fixed error
+  when working with multiple data modalities.
+
+### `imml.impute`
+
+- `[Enhancement]`
+  `imml.ampute.MissingModIndicator` Now support lists and [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+- `[Enhancement]`
+  `imml.ampute.get_missing_mod_indicator` Now support lists and
+  [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+- `[Enhancement]`
+  `imml.ampute.ObservedModIndicator` Now support lists and [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+- `[Enhancement]`
+  `imml.ampute.get_observed_mod_indicator` Now support lists and
+  [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+
+### `imml.load`
+
+- `[API]` `imml.load.M3CareDataset`
+  observed_mod_indicator argument was removed.
+- `[API]` `imml.load.MUSEDataset`
+  observed_mod_indicator and y_indicator arguments were removed.
+
+### `imml.utils`
+
+- `[Enhancement]` `imml.utils.check_Xs` Now
+  support [pytorch
+  tensors](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor).
+
+## Version 0.1.1
+
+October 17, 2025
+
+Updates in this release:
+
+- `[Enhancement]` Improving documentation for
+  several methods.
+- `[Enhancement]` Improved documentation for
+  installation and extra dependencies.
+- `[Enhancement]` Adding
+  [guidelines](https://imml.readthedocs.io/stable/main/alg_guidelines.html)
+  on how to choose an algorithm.
+- `[Enhancement]` Added license headers to all
+  files.
+- `[Fix]` Fixed iPython dependency issue.
+  Oct2Py depends on iPython but returned an error when importing
+  ipython\>=9.0.0.
+
+### [.github/workflows/ci_test.yml](https://github.com/ocbe-uio/imml/blob/main/.github/workflows/ci_test.yml)
+
+- `[Fix]` Fixing
+  actions/missing-workflow-permissions security.
+
+## Version 0.1.0
+
+October 03, 2025
+
+We are happy to announce the first major public version of
+iMML!
