@@ -182,68 +182,13 @@ df = df.sort_values(["Method", "Missing rate (%)", "Iteration"], ascending=[True
 df.head()
 ```
 
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Method</th>
-      <th>Missing rate (%)</th>
-      <th>Iteration</th>
-      <th>Mean Absolute Error</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>MOFAImputer</td>
-      <td>10</td>
-      <td>0</td>
-      <td>0.662609</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>MOFAImputer</td>
-      <td>10</td>
-      <td>1</td>
-      <td>0.695769</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>MOFAImputer</td>
-      <td>10</td>
-      <td>2</td>
-      <td>0.725170</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>MOFAImputer</td>
-      <td>10</td>
-      <td>3</td>
-      <td>0.781863</td>
-    </tr>
-    <tr>
-      <th>4</th>
-      <td>MOFAImputer</td>
-      <td>10</td>
-      <td>4</td>
-      <td>0.679923</td>
-    </tr>
-  </tbody>
-</table>
-
-<br />
-<br />
+|     | Method      | Missing rate (%) | Iteration | Mean Absolute Error |
+|-----|-------------|------------------|-----------|---------------------|
+| 0   | MOFAImputer | 10               | 0         | 0.662609            |
+| 1   | MOFAImputer | 10               | 1         | 0.695769            |
+| 2   | MOFAImputer | 10               | 2         | 0.725170            |
+| 3   | MOFAImputer | 10               | 3         | 0.781863            |
+| 4   | MOFAImputer | 10               | 4         | 0.679923            |
 
 Let's now visualize the results.
 

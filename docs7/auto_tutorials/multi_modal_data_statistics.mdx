@@ -152,44 +152,9 @@ summary = get_summary(Xs=Xs, one_row=True, compute_pct=True, return_df=True)
 summary
 ```
 
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Complete samples</th>
-      <th>Incomplete samples</th>
-      <th>Observed samples per modality</th>
-      <th>Missing samples per modality</th>
-      <th>% Observed samples per modality</th>
-      <th>% Missing samples per modality</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>16</td>
-      <td>24</td>
-      <td>[26, 30]</td>
-      <td>[14, 10]</td>
-      <td>[65, 75]</td>
-      <td>[35, 25]</td>
-    </tr>
-  </tbody>
-</table>
-
-<br />
-<br />
+|     | Complete samples | Incomplete samples | Observed samples per modality | Missing samples per modality | % Observed samples per modality | % Missing samples per modality |
+|-----|------------------|--------------------|-------------------------------|------------------------------|---------------------------------|--------------------------------|
+| 0   | 16               | 24                 | \[26, 30\]                    | \[14, 10\]                   | \[65, 75\]                      | \[35, 25\]                     |
 
 Per‑modality view:
 
@@ -198,62 +163,11 @@ summary = get_summary(Xs=Xs, mod_names=mod_names, one_row=False, compute_pct=Tru
 summary
 ```
 
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Complete samples</th>
-      <th>Missing samples</th>
-      <th>Incomplete samples</th>
-      <th>% Complete samples</th>
-      <th>% Missing samples</th>
-      <th>% Incomplete samples</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>Genes</th>
-      <td>26</td>
-      <td>14</td>
-      <td>14</td>
-      <td>65.0</td>
-      <td>35.0</td>
-      <td>35.0</td>
-    </tr>
-    <tr>
-      <th>Lipids</th>
-      <td>30</td>
-      <td>10</td>
-      <td>10</td>
-      <td>75.0</td>
-      <td>25.0</td>
-      <td>25.0</td>
-    </tr>
-    <tr>
-      <th>Total</th>
-      <td>16</td>
-      <td>24</td>
-      <td>24</td>
-      <td>40.0</td>
-      <td>60.0</td>
-      <td>60.0</td>
-    </tr>
-  </tbody>
-</table>
-
-<br />
-<br />
+|        | Complete samples | Missing samples | Incomplete samples | % Complete samples | % Missing samples | % Incomplete samples |
+|--------|------------------|-----------------|--------------------|--------------------|-------------------|----------------------|
+| Genes  | 26               | 14              | 14                 | 65.0               | 35.0              | 35.0                 |
+| Lipids | 30               | 10              | 10                 | 75.0               | 25.0              | 25.0                 |
+| Total  | 16               | 24              | 24                 | 40.0               | 60.0              | 60.0                 |
 
 For quick inspection, we can also plot the per‑modality counts. Here we
 create a bar chart using `plot_summary`.

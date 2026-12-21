@@ -215,68 +215,13 @@ df = df.sort_values(["Method", "Incomplete samples (%)", "Iteration"], ascending
 df.head()
 ```
 
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Method</th>
-      <th>Incomplete samples (%)</th>
-      <th>Iteration</th>
-      <th>AMI</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>25</th>
-      <td>Baseline imputation</td>
-      <td>0</td>
-      <td>0</td>
-      <td>0.591633</td>
-    </tr>
-    <tr>
-      <th>26</th>
-      <td>Baseline imputation</td>
-      <td>0</td>
-      <td>1</td>
-      <td>0.318603</td>
-    </tr>
-    <tr>
-      <th>27</th>
-      <td>Baseline imputation</td>
-      <td>0</td>
-      <td>2</td>
-      <td>0.354770</td>
-    </tr>
-    <tr>
-      <th>28</th>
-      <td>Baseline imputation</td>
-      <td>0</td>
-      <td>3</td>
-      <td>0.471762</td>
-    </tr>
-    <tr>
-      <th>29</th>
-      <td>Baseline imputation</td>
-      <td>0</td>
-      <td>4</td>
-      <td>0.348188</td>
-    </tr>
-  </tbody>
-</table>
-
-<br />
-<br />
+|     | Method              | Incomplete samples (%) | Iteration | AMI      |
+|-----|---------------------|------------------------|-----------|----------|
+| 25  | Baseline imputation | 0                      | 0         | 0.591633 |
+| 26  | Baseline imputation | 0                      | 1         | 0.318603 |
+| 27  | Baseline imputation | 0                      | 2         | 0.354770 |
+| 28  | Baseline imputation | 0                      | 3         | 0.471762 |
+| 29  | Baseline imputation | 0                      | 4         | 0.348188 |
 
 ``` Python
 g = df.groupby(["Method", "Incomplete samples (%)"])["AMI"]

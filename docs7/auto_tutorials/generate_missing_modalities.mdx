@@ -173,71 +173,12 @@ in each modality varies with the missingness pattern.
 pd.DataFrame.from_dict(samples_dict, orient= "index")
 ```
 
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&#10;    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-&#10;    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>Complete samples</th>
-      <th>Incomplete samples</th>
-      <th>Observed samples per modality</th>
-      <th>Missing samples per modality</th>
-      <th>% Observed samples per modality</th>
-      <th>% Missing samples per modality</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>Mutually exclusive missing</th>
-      <td>2</td>
-      <td>8</td>
-      <td>[4, 4, 4, 4]</td>
-      <td>[6, 6, 6, 6]</td>
-      <td>[40, 40, 40, 40]</td>
-      <td>[60, 60, 60, 60]</td>
-    </tr>
-    <tr>
-      <th>Partial missing</th>
-      <td>2</td>
-      <td>8</td>
-      <td>[4, 6, 7, 10]</td>
-      <td>[6, 4, 3, 0]</td>
-      <td>[40, 60, 70, 100]</td>
-      <td>[60, 40, 30, 0]</td>
-    </tr>
-    <tr>
-      <th>Missing completely at random</th>
-      <td>2</td>
-      <td>8</td>
-      <td>[7, 6, 5, 6]</td>
-      <td>[3, 4, 5, 4]</td>
-      <td>[70, 60, 50, 60]</td>
-      <td>[30, 40, 50, 40]</td>
-    </tr>
-    <tr>
-      <th>Missing not at random</th>
-      <td>2</td>
-      <td>8</td>
-      <td>[2, 3, 10, 5]</td>
-      <td>[8, 7, 0, 5]</td>
-      <td>[20, 30, 100, 50]</td>
-      <td>[80, 70, 0, 50]</td>
-    </tr>
-  </tbody>
-</table>
-
-<br />
-<br />
+|                              | Complete samples | Incomplete samples | Observed samples per modality | Missing samples per modality | % Observed samples per modality | % Missing samples per modality |
+|------------------------------|------------------|--------------------|-------------------------------|------------------------------|---------------------------------|--------------------------------|
+| Mutually exclusive missing   | 2                | 8                  | \[4, 4, 4, 4\]                | \[6, 6, 6, 6\]               | \[40, 40, 40, 40\]              | \[60, 60, 60, 60\]             |
+| Partial missing              | 2                | 8                  | \[4, 6, 7, 10\]               | \[6, 4, 3, 0\]               | \[40, 60, 70, 100\]             | \[60, 40, 30, 0\]              |
+| Missing completely at random | 2                | 8                  | \[7, 6, 5, 6\]                | \[3, 4, 5, 4\]               | \[70, 60, 50, 60\]              | \[30, 40, 50, 40\]             |
+| Missing not at random        | 2                | 8                  | \[2, 3, 10, 5\]               | \[8, 7, 0, 5\]               | \[20, 30, 100, 50\]             | \[80, 70, 0, 50\]              |
 
 ## Step 5: Vary the missingness rate
 
