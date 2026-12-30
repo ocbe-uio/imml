@@ -1404,7 +1404,9 @@ Fit the transformer to the input data.
 - Xs length: n_mods
 - Xs[i] shape: (n_samples, n_features_i)
 
-A list of different modalities.
+A list of different modalities. All modalities must have the same number of samples.
+
+A sample is treated as missing for a modality when every value in its row of `Xs[i]` is NaN, so a whole row must be set to NaN to mark that modality as absent for that sample. Samples that are not fully missing are used as they are, NaN entries included. There is no requirement that a sample be observed in at least one modality: samples without any observed modality are still clustered and are assigned their neighbors' affinity.
 
 **`y`** (Ignored)
 
@@ -1425,7 +1427,9 @@ Fit the model and return clustering results. Convenience method; equivalent to c
 - Xs length: n_mods
 - Xs[i] shape: (n_samples, n_features_i)
 
-A list of different modalities.
+A list of different modalities. All modalities must have the same number of samples.
+
+A sample is treated as missing for a modality when every value in its row of `Xs[i]` is NaN, so a whole row must be set to NaN to mark that modality as absent for that sample. Samples that are not fully missing are used as they are, NaN entries included. There is no requirement that a sample be observed in at least one modality: samples without any observed modality are still clustered and are assigned their neighbors' affinity.
 
 #### Returns
 
